@@ -33,4 +33,28 @@
 
 .brand{position:relative;padding-bottom:7px}.brand::after{content:"";position:absolute;left:0;bottom:0;width:74px;height:4px;background:#cc0000;border-radius:2px}
 
-.manual-list section{padding:12px 0;border-top:1px solid var(--line)}.manual-list h3{font-size:1rem;margin:0 0 5px;color:var(--navy)}.manual-list p{margin:0;color:var(--muted);font-size:.93rem}.manual-list fieldset{margin-top:12px}.manual-list .source{margin-top:8px;font-size:.83rem}
+/* Read-only preview of the paper form; actual entry is reserved for public provider details. */
+.paper-preview{margin:20px 0 24px;padding:22px 24px;background:#fff;border:1px solid #b8c4d0;border-radius:4px;box-shadow:0 3px 9px #26374a12}
+.paper-preview-header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;background:none;border:0;border-bottom:1px solid var(--navy);padding:0 0 12px;margin-bottom:16px}
+.paper-wordmark{display:table;font-size:1.02rem;font-weight:800;color:var(--navy);padding-bottom:2px;border-bottom:3px solid #cc0000}
+.paper-preview-header h3{font-size:1.25rem;line-height:1.2;color:var(--navy);margin:9px 0 0}
+.paper-page{font-size:.76rem;color:var(--muted);text-align:right}
+.paper-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.paper-column{min-width:0;display:grid;gap:14px}
+.paper-section{min-width:0}
+.paper-section h4{margin:0 0 8px;padding:5px 9px;background:#edf1f5;border-left:3px solid var(--navy);font-size:.92rem;line-height:1.4;color:var(--navy)}
+.paper-row{padding:6px 0 9px;border-bottom:1px solid #e1e7ed}
+.paper-row:last-child{border-bottom:0}
+.paper-row h5{margin:0 0 4px;font-size:.81rem;color:var(--navy)}
+.paper-field{display:flex;align-items:baseline;gap:7px;font-size:.79rem;line-height:1.5;margin:5px 0;color:var(--muted)}
+.paper-field-label{flex:none;max-width:100%}
+.paper-field-value{flex:1;min-width:0;overflow-wrap:anywhere;color:var(--ink);font-weight:500}
+.paper-field-value:empty{display:block;min-height:17px;border-bottom:1px solid #acb9c6}
+.paper-field-wide{display:block}
+.paper-field-wide .paper-field-value{display:block;min-height:17px}
+.paper-footer{font-size:.76rem;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:15px 0 0}
+.power-review{background:#f5f7f9;border:1px solid var(--line);border-radius:6px;padding:16px}
+.power-review h3{font-size:1rem;margin:0;color:var(--navy)}
+.power-review .hint{margin:5px 0 10px}
+.power-review fieldset{background:white;margin:0}
+@media(max-width:650px){.paper-preview{padding:15px 12px}.paper-preview-header{align-items:flex-start;flex-direction:column;gap:6px}.paper-page{text-align:left}.paper-columns{grid-template-columns:1fr;gap:14px}.paper-preview-header h3{font-size:1.12rem}.paper-field-label{flex-shrink:1}.power-review{padding:12px}}

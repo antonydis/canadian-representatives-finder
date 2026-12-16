@@ -75,6 +75,7 @@
       btn.className=i===n?"active":i<maxStep?"visited":"";
       if(i===n)btn.setAttribute("aria-current","step");else btn.removeAttribute("aria-current");
     }
+    if(n===3)renderManualPreview();
     if(n===4){
       renderNumbers();
       const count=[...inputMap.values()].filter(input=>input.value.trim()).length;
@@ -217,6 +218,7 @@
           const option=optionsMap.get(id)?.[Number(select.value)];
           if(select.value===""||!option)return;
           if(!applySuggestion(id,option.item,option.historical,true))select.value="";
+          if(id==="power"&&currentStep===3)renderManualPreview();
         });
         f.append(choice);
       }
@@ -227,6 +229,7 @@
         input.addEventListener("input",()=>{
           if(selectMap.has(id))selectMap.get(id).select.value="";
           if(origins.has(id)){const origin=origins.get(id);origin.edited=true;if(origin.source!=="https://www.geoapify.com/")sourceMap.get(id).textContent="";}
+          if(id==="power"&&currentStep===3)renderManualPreview();
         });
         wrap.append(l,input);attachAutocomplete(id,input,label,wrap);fields.append(wrap);
       });
@@ -300,6 +303,7 @@
       byId("service-status").textContent=distanceNote+aiNote;
       status.textContent="Recherche terminée.";
       if(currentStep===0)showStep(1);
+      else if(currentStep===3)renderManualPreview();
     }catch{status.textContent="La recherche est indisponible. Vous pouvez toujours remplir et télécharger votre plan à la main.";}
     finally{searchButton.disabled=false;}
   });
@@ -309,6 +313,32 @@
       title,fields:labels.map((label,j)=>({label,value:inputMap.get(id+"-"+j)?.value.trim()||""})),
       source:origins.has(id)&&(!origins.get(id).edited||origins.get(id).source==="https://www.geoapify.com/")&&origins.get(id).source?(origins.get(id).source==="https://www.geoapify.com/"?"Geoapify, © OpenStreetMap (openstreetmap.org/copyright)":new URL(origins.get(id).source).hostname):""
     }))}));
+  }
+  function renderManualPreview(){
+    const data=documentData();
+    const box=byId("manual-preview");
+    // Use the same fields as the PDF, but render them as non-interactive paper lines.
+    const columns=[[1,2,3],[4,5]].map(indices=>{
+      const column=el("div","","paper-column");
+      for(const index of indices){
+        const group=data[index],section=el("section","","paper-section");
+        section.append(el("h4",group.title));
+        for(const row of group.rows){
+          const block=el("div","","paper-row");block.append(el("h5",row.title));
+          for(const field of row.fields){
+            const wide=field.label==="Médicaments / dose / consignes";
+            const line=el("div","","paper-field"+(wide?" paper-field-wide":""));
+            line.append(el("span",field.label+" :","paper-field-label"),el("span",field.value,"paper-field-value"));
+            if(wide&&!field.value)for(let i=0;i<3;i++)line.append(el("span","","paper-field-value"));
+            block.append(line);
+          }
+          section.append(block);
+        }
+        column.append(section);
+      }
+      return column;
+    });
+    box.replaceChildren(...columns);
   }
   function download(){
     try{

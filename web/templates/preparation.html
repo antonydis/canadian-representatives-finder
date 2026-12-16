@@ -54,15 +54,18 @@
 <div class="step-actions"><button id="back-2" type="button">Précédent</button><button id="next-2" class="primary" type="button">Continuer</button></div>
 </section>
 <section id="step-3" class="card step" hidden aria-labelledby="manual-title">
-<h2 id="manual-title" tabindex="-1">4. À compléter sur mon plan</h2>
-<p>Ces renseignements personnels sont à inscrire dans votre PDF après le téléchargement ou sur papier.</p>
-<div class="manual-list">
-  <section><h3>Mes proches</h3><p>Nom et téléphone de trois proches, ainsi qu’un contact hors de votre région avec sa ville.</p></section>
-  <section><h3>Nos lieux de rassemblement</h3><p>Complétez les deux noms et adresses si vous ne les avez pas déjà inscrits.</p></section>
-  <section><h3>Notre communication</h3><p>Moyen de communication principal, solution de rechange et heures convenues.</p></section>
-  <section><h3>Finances et fournisseurs</h3><p>Nom et téléphone de vos institutions financières, fournisseur Internet et assurances. Vérifiez le fournisseur d’électricité proposé sur votre facture.</p><div id="power-fields"></div></section>
-  <section><h3>Besoins médicaux</h3><p>Médicaments, doses, consignes particulières et nom et téléphone d’une personne-ressource.</p></section>
-</div>
+<h2 id="manual-title" tabindex="-1">4. Ce que je remplirai à la main</h2>
+<p>Voici les espaces prévus dans votre PDF. Vous pourrez les remplir après l’impression, sans saisir vos renseignements personnels en ligne.</p>
+<section class="paper-preview" aria-labelledby="preview-title">
+  <header class="paper-preview-header"><div><span class="paper-wordmark">Infocivic</span><h3 id="preview-title">Mon plan d’urgence numérique</h3></div><span class="paper-page">Aperçu de la première page</span></header>
+  <div id="manual-preview" class="paper-columns"></div>
+  <p class="paper-footer">Les lignes vides sont à remplir à la main.</p>
+</section>
+<section class="power-review" aria-labelledby="power-review-title">
+  <h3 id="power-review-title">Vérifier mon fournisseur d’électricité</h3>
+  <p class="hint">Vous pouvez corriger ses coordonnées ici avant de télécharger votre plan. Vérifiez le fournisseur sur votre facture.</p>
+  <div id="power-fields"></div>
+</section>
 <div class="step-actions"><button id="back-3" type="button">Précédent</button><button id="next-3" class="primary" type="button">Continuer</button></div>
 </section>
 <section id="step-4" class="card step download" hidden aria-labelledby="download-title">
