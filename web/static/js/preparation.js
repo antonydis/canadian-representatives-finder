@@ -70,20 +70,26 @@
       const count=Object.values(candidates).reduce((n,rows)=>n+rows.length,0);
       if(count){
         const panel=el("div","","local-result");
-        panel.append(el("h3","Pistes de recherche — répertoire 2020"),
+        panel.append(el("h3","Pistes de recherche — répertoires publics"),
           el("p","Ces données historiques ne confirment ni l’existence actuelle, ni les urgences, ni le territoire desservi. Elles ne remplissent pas automatiquement le plan.","hint"));
-        for(const [kind,section] of [["hospital","Installations hospitalières (urgence non confirmée)"],["clsc","Installations avec mission CLSC"]]){
+        for(const [kind,section] of [["hospital","Installations hospitalières (urgence non confirmée)"],["clsc","Installations avec mission CLSC"],["police","Police — juridiction et numéro à confirmer"]]){
           if(!candidates[kind]?.length)continue;
           panel.append(el("strong",section));
           const list=el("ul");
           for(const item of candidates[kind]){
-            const li=el("li",item.name);li.append(el("small",[item.address,item.match].filter(Boolean).join(" • ")));list.append(li);
+            const li=el("li",item.name);li.append(el("small",[item.address,item.phone ? "Tél. du répertoire : " + item.phone : "",item.match].filter(Boolean).join(" • ")));list.append(li);
           }
           panel.append(list);
         }
         const source=el("a","Source : Statistique Canada, ODHF v1.1 (2020)");
         source.href="https://www.statcan.gc.ca/en/lode/databases/odhf";source.target="_blank";source.rel="noopener noreferrer";
-        panel.append(source);local.append(panel);
+        panel.append(source);
+        if(candidates.police?.length){
+          const policeSource=el("a","Source : Bottin des services de police du Québec (date des données non confirmée)");
+          policeSource.href="https://open.canada.ca/data/en/dataset/87bc7be0-a935-454f-a3db-9dae8a8354ba";policeSource.target="_blank";policeSource.rel="noopener noreferrer";
+          const line=el("p");line.append(policeSource);panel.append(line);
+        }
+        local.append(panel);
       }
       // Clear only unchanged earlier suggestions; never clear manually entered information.
       for(const [id,previous] of origins){
