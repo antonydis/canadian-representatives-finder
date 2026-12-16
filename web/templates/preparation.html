@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Préparez votre plan d'urgence numérique au Québec. Gratuit, modifiable et disponible hors ligne en PDF.">
+<title>Crises numériques | InfoCivic</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/css/preparation.css">
+<script defer src="/static/js/preparation-pdf.js"></script>
+<script defer src="/static/js/preparation.js"></script>
+</head>
+<body>
+<header><div class="header-inner"><a class="brand" href="/">InfoCivic</a><a href="/">Représentants élus</a></div></header>
+<main>
+<nav class="crumb" aria-label="Fil d'Ariane"><a href="/">Accueil</a> / Préparation aux urgences</nav>
+<section class="hero">
+<div><h1>Crises numériques</h1><p>Préparez-vous aux cyberattaques et aux interruptions des services essentiels. Créez un plan d’urgence à garder sur votre téléphone et à imprimer.</p><a href="#editor" class="primary">Créer mon plan</a></div>
+<aside><strong>Gratuit. Sans inscription.</strong><p>Vous pouvez tout remplir à la main. Vos contacts et vos renseignements personnels ne sont pas transmis à InfoCivic.</p></aside>
+</section>
+<section class="card" aria-labelledby="lookup-title">
+<h2 id="lookup-title">1. Trouver mes services à proximité</h2>
+<p>Au Québec, entrez votre code postal pour obtenir des suggestions assistées par IA et leurs sources. Vérifiez les coordonnées et le territoire desservi avant de les utiliser.</p>
+<form id="lookup"><label for="postal">Code postal</label><div class="lookup-row"><input id="postal" maxlength="7" autocomplete="postal-code" placeholder="H7N 1A1" required><button class="primary" type="submit">Rechercher</button></div></form>
+<small>Seul le code postal est transmis au service de recherche et à son fournisseur d’IA. Vous pouvez passer cette étape.</small>
+<p role="status" id="lookup-status"></p>
+</section>
+<section id="editor" class="card" aria-labelledby="editor-title">
+<h2 id="editor-title">2. Vérifier et compléter mon plan</h2>
+<p>Chaque champ est facultatif. Modifiez les suggestions ou laissez des lignes vides pour écrire à la main. Ne saisissez aucun mot de passe, NIP ou code de récupération.</p>
+<div id="groups"></div>
+</section>
+<section class="card" aria-labelledby="numbers-title">
+<h2 id="numbers-title">Quel numéro appeler ?</h2>
+<p>Si les réseaux sont indisponibles, essayez un autre moyen de communication disponible. En cas de danger imminent, cherchez de l’aide en lieu sûr.</p>
+<div id="numbers"></div>
+</section>
+<section class="card download" aria-labelledby="download-title">
+<h2 id="download-title">3. Télécharger mon plan</h2>
+<p>Les deux versions contiennent les mêmes renseignements. Gardez le PDF localement et vérifiez son ouverture en mode avion. Imprimez une copie pour votre foyer.</p>
+<div class="buttons"><button class="primary" type="button" id="mobile">Télécharger — téléphone (PDF)</button><button type="button" id="print">Télécharger — impression (PDF)</button><button type="button" id="blank">Télécharger — fiche vierge (PDF)</button></div>
+<p role="status" id="download-status"></p>
+<small>Les renseignements médicaux et familiaux sont sensibles : protégez vos copies et ne les partagez qu’avec les personnes concernées.</small>
+</section>
+<section class="sources"><h2>Sources et conseils</h2><p>Initiative éducative indépendante, non gouvernementale. Basée sur les recommandations du <a href="https://www.cyber.gc.ca/en/guidance/preparing-digital-disruption-itsap10009" rel="noreferrer">Centre canadien pour la cybersécurité (ITSAP.10.009)</a>. Les résultats géographiques ne constituent pas une orientation médicale ou une garantie de desserte.</p></section>
+<noscript>Activez JavaScript pour modifier le plan et générer les fichiers PDF localement.</noscript>
+</main>
+<footer>InfoCivic · L’essentiel, à portée de main. Même sans Internet.</footer>
+</body></html>
