@@ -1,0 +1,10 @@
+id,name,source_type,provider,address,city,postal_code,province,csd_id,latitude,longitude,emergency_department,phone
+odhf-1.1-S182,Community Hospital o'Leary,Hospital,Province of Prince Edward Island,14 mackinnon dr,o'leary,C0B 1V0,pe,1103042,46.706270,-64.238128,unknown,
+odhf-1.1-S193,Hillsborough Psychiatric Hospital,Psychiatric Hospital,Province of Prince Edward Island,115 deacon grove ln,charlottetown,C1A 7N5,pe,1102075,46.256379,-63.093208,unknown,
+odhf-1.1-S171,Kings County Memorial Hospital,Hospital,Province of Prince Edward Island,409 macintyre av,montague,C0A 1R0,pe,1101018,46.169340,-62.655768,unknown,
+odhf-1.1-6153,Pei Cancer Treatment Centre,cancer treatment center,Province of Prince Edward Island,60 riverside drive,charlottetown,C1A 8T5,pe,1102075,46.255358,-63.100222,unknown,
+odhf-1.1-S149,Prince County Hospital,Hospital,Province of Prince Edward Island,65 roy boates av,summerside,C1N 2A9,pe,1103025,46.417430,-63.773048,unknown,
+odhf-1.1-S148,Queen Elizabeth Hospital,Hospital,Province of Prince Edward Island,60 riverside dr,charlottetown,C1A 8T5,pe,1102075,46.255749,-63.102348,unknown,
+odhf-1.1-S168,Souris Hospital,Hospital,Province of Prince Edward Island,17 knights av,souris,C0A 2B0,pe,1101036,46.352139,-62.245128,unknown,
+odhf-1.1-S160,Western Hospital,Hospital,Province of Prince Edward Island,148 poplar st,alberton,C0B 1B0,pe,1103052,46.811080,-64.066028,unknown,
+odhf-1.1-6168,Western Hospital Corporation,general,Public Health Agency of Canada,p.o. box 10 alberton pe c0b 1b0,alberton,C0B 1B0,pe,1103052,46.810829,-64.066393,unknown,
