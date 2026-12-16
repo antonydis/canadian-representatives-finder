@@ -19,7 +19,7 @@ export function plausibleHospital(r){
 }
 const cityKey=value=>fold(value).replace(/^(ville de |city of )/,"").trim();
 const roundKm=km=>km===null?null:Math.round(km*10)/10;
-export const policeEligible=r=>!(/enquetes independantes|autoroutier|frontieres|quartier general|headquarters|escouade|centre des enquetes|gendarmerie royale|royal canadian mounted|grc /.test(fold(r.name)));
+export const policeEligible=r=>!(/enquetes independantes|autoroutier|frontieres|quartier general|headquarters|escouade|centre des enquetes|gendarmerie royale|royal canadian mounted|\bgrc\b|\brcmp\b/.test(fold(r.name)));
 export async function geocodePostal(postal,fetcher=fetch){
  if(!POSTAL.test(postal))return null;
  try{
@@ -34,7 +34,7 @@ function relevantPolice(postal,directory,location){
  const prefix=postal.slice(0,3),same=r=>code(r).startsWith(prefix);
  const cities=new Set([...directory.hospital,...directory.clsc].filter(r=>same(r)&&r.city).map(r=>cityKey(r.city)));
  const city=location?.city?cityKey(location.city):cities.size===1?[...cities][0]:null;
- return directory.police.filter(r=>policeEligible(r)&&(same(r)||(city&&cityKey(r.city)===city))).sort((a,b)=>(code(a)===postal?0:same(a)?1:2)-(code(b)===postal?0:same(b)?1:2)||a.name.localeCompare(b.name,"fr"));
+ return directory.police.filter(r=>policeEligible(r)&&(city?cityKey(r.city)===city:same(r))).sort((a,b)=>(code(a)===postal?0:same(a)?1:2)-(code(b)===postal?0:same(b)?1:2)||a.name.localeCompare(b.name,"fr"));
 }
 export function localCandidates(postal,directory,location=null,policePoints=new Map(),limit=2){
  const prefix=postal.slice(0,3),same=r=>code(r).startsWith(prefix),center=location?.center||null;
@@ -43,6 +43,7 @@ export function localCandidates(postal,directory,location=null,policePoints=new 
   const ranked=[];
   for(const r of directory[kind]){
    if(kind==="hospital"&&(r.emergency_department==="listed"?/cardiologie|sainte.justine|enfants|children|pediatr/.test(fold(r.name)):!plausibleHospital(r)))continue;
+   if(kind==="clsc"&&/maison de naissance|centre jeunesse|centre de readaptation/.test(fold(r.name))&&!/clsc/.test(fold(r.name)))continue;
    const xy=coords(r),km=center&&xy?distance(center,xy):null;
    if(km===null&&!same(r))continue;
    if(km!==null&&km>50)continue;

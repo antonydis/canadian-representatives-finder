@@ -148,3 +148,10 @@ test("current health lookup avoids unlisted hospitals and gives sourced Laval nu
  assert.equal(d.services.radio.frequency,"95,1 FM");
  assert.ok(d.candidates.police.every(r=>r.source.includes("laval.ca")));
 });
+
+test("known municipality excludes other towns and RCMP from police defaults; specialty-only CLSCs excluded",()=>{
+ const d={hospital:[],clsc:[{name:"Maison de naissance",city:"Fermont",postal_code:"G0G1J0",latitude:52.8,longitude:-67.1},{name:"CLSC local",city:"Fermont",postal_code:"G0G1J0",latitude:52.81,longitude:-67.1}],police:[{name:"Police de Naskapis",city:"Kawawachikamach",postal_code:"G0G2Z0"},{name:"GRC, détachement",city:"Fermont",postal_code:"G0G1J0"},{name:"Sûreté du Québec",city:"Fermont",postal_code:"G0G1J0"}]};
+ const r=localCandidates("G0G1J0",d,{city:"Fermont",center:[52.8,-67.1]});
+ assert.deepEqual(r.police.map(x=>x.name),["Sûreté du Québec"]);
+ assert.deepEqual(r.clsc.map(x=>x.name),["CLSC local"]);
+});
