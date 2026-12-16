@@ -1,0 +1,4 @@
+id,name,source_type,provider,address,city,postal_code,province,csd_id,latitude,longitude,emergency_department,phone
+odhf-1.1-9007,Dawson City Community Hospital,hospital,Yukon Territories,501 sixth ave,dawson city,Y0B 1G0,yt,6001029,64.056640,-139.434000,unknown,
+odhf-1.1-9029,Watson Lake Community Hospital,hospital,Yukon Territories,801 ravenhill dr,watson lake,Y0A 1C0,yt,6001003,60.070490,-128.710000,unknown,
+odhf-1.1-9033,Whitehorse General Hospital,hospital,Yukon Territories,5 hospital rd,whitehorse,Y1A 3H7,yt,6001009,60.719260,-135.044000,unknown,
