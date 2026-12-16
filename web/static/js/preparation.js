@@ -62,9 +62,29 @@
     if(origins.size && !window.confirm("Remplacer les anciennes suggestions de recherche ? Vos autres champs seront conservés."))return;
     const button=form.querySelector("button");button.disabled=true;status.textContent="Recherche des services et de leurs sources…";
     try{
-      const response=await fetch("/api/preparation/services",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({postal_code:postal})});
+      const response=await fetch("/api/preparation/services",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({postal_code:postal,local_only:document.getElementById("local-only").checked})});
       if(!response.ok)throw new Error("lookup");
       const data=await response.json(), services=data.services||{};
+      const local=document.getElementById("local-results");local.replaceChildren();
+      const candidates=data.candidates||{};
+      const count=Object.values(candidates).reduce((n,rows)=>n+rows.length,0);
+      if(count){
+        const panel=el("div","","local-result");
+        panel.append(el("h3","Pistes de recherche — répertoire 2020"),
+          el("p","Ces données historiques ne confirment ni l’existence actuelle, ni les urgences, ni le territoire desservi. Elles ne remplissent pas automatiquement le plan.","hint"));
+        for(const [kind,section] of [["hospital","Installations hospitalières (urgence non confirmée)"],["clsc","Installations avec mission CLSC"]]){
+          if(!candidates[kind]?.length)continue;
+          panel.append(el("strong",section));
+          const list=el("ul");
+          for(const item of candidates[kind]){
+            const li=el("li",item.name);li.append(el("small",[item.address,item.match].filter(Boolean).join(" • ")));list.append(li);
+          }
+          panel.append(list);
+        }
+        const source=el("a","Source : Statistique Canada, ODHF v1.1 (2020)");
+        source.href="https://www.statcan.gc.ca/en/lode/databases/odhf";source.target="_blank";source.rel="noopener noreferrer";
+        panel.append(source);local.append(panel);
+      }
       // Clear only unchanged earlier suggestions; never clear manually entered information.
       for(const [id,previous] of origins){
         for(const [key,val] of previous.entries)if(inputMap.get(key).value===val)inputMap.get(key).value="";
@@ -80,11 +100,13 @@
         entries.forEach(([key,value])=>{inputMap.get(key).value=value.slice(0,inputMap.get(key).maxLength);});
         origins.set(id,{entries:entries.map(([key])=>[key,inputMap.get(key).value]),source:item.source});
         const box=sourceMap.get(id), anchor=el("a","Consulter la source");
-        try{const u=new URL(item.source);if(u.protocol!=="https:")throw Error();anchor.href=u.href;anchor.target="_blank";anchor.rel="noopener noreferrer";box.replaceChildren(document.createTextNode("Suggestion IA — à confirmer. "),anchor);}
-        catch{box.textContent="Suggestion IA — à confirmer.";}
+        try{const u=new URL(item.source);if(u.protocol!=="https:")throw Error();anchor.href=u.href;anchor.target="_blank";anchor.rel="noopener noreferrer";box.replaceChildren(document.createTextNode("Suggestion IA avec source — vérifiez chaque renseignement. "),anchor);}
+        catch{box.textContent="Suggestion IA avec source — vérifiez chaque renseignement.";}
         num++;
       }
-      status.textContent=num?num+" suggestion(s) ajoutée(s). Confirmez les services et complétez les champs manquants.":"Aucune nouvelle suggestion suffisamment étayée. Complétez les champs à la main.";
+      status.textContent=data.search_status==="local_only"?"Répertoire historique consulté sans IA. Confirmez les renseignements auprès des services officiels.":
+        data.search_status==="lookup_unavailable"?"La recherche web est indisponible. Les pistes historiques sont affichées lorsqu’elles existent. Vous pouvez compléter le plan à la main.":
+        num?num+" suggestion(s) ajoutée(s). Confirmez les services et complétez les champs manquants.":"Aucune nouvelle suggestion citée. Complétez les champs à la main.";
     }catch{status.textContent="La recherche est indisponible. Vous pouvez toujours remplir et télécharger votre plan manuellement.";}
     finally{button.disabled=false;}
   });
