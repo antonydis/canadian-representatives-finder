@@ -19,10 +19,11 @@
 </section>
 <section class="card" aria-labelledby="lookup-title">
 <h2 id="lookup-title">1. Trouver mes services à proximité</h2>
-<p>Au Québec, entrez votre code postal pour obtenir des suggestions assistées par IA et leurs sources. Vérifiez les coordonnées et le territoire desservi avant de les utiliser.</p>
-<form id="lookup"><label for="postal">Code postal</label><div class="lookup-row"><input id="postal" maxlength="7" autocomplete="postal-code" placeholder="H7N 1A1" required><button class="primary" type="submit">Rechercher</button></div></form>
-<small>Seul le code postal est transmis au service de recherche et à son fournisseur d’IA. Vous pouvez passer cette étape.</small>
+<p>Au Québec, entrez votre code postal pour chercher dans le répertoire local et, si vous le souhaitez, obtenir des suggestions actuelles assistées par IA. Vérifiez les coordonnées et le territoire desservi avant de les utiliser.</p>
+<form id="lookup"><label for="postal">Code postal</label><div class="lookup-row"><input id="postal" maxlength="7" autocomplete="postal-code" placeholder="H7N 1A1" required><button class="primary" type="submit">Rechercher</button></div><label class="local-choice"><input id="local-only" type="checkbox"> Répertoire historique uniquement (sans recherche IA)</label></form>
+<small>Seul le code postal est transmis au service; si la recherche IA est activée, il est transmis à OpenAI avec des données publiques du répertoire. Les renseignements du plan restent dans votre navigateur. Vous pouvez passer cette étape.</small>
 <p role="status" id="lookup-status"></p>
+<div id="local-results" aria-live="polite"></div>
 </section>
 <section id="editor" class="card" aria-labelledby="editor-title">
 <h2 id="editor-title">2. Vérifier et compléter mon plan</h2>
