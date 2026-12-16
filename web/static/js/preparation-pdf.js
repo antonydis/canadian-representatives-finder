@@ -39,7 +39,7 @@
           split.forEach((s,i)=>lines.push({s,blank:!f.value&&i===split.length-1&&width(s,fs)<cw*.55}));
           if(!f.value&&width(split[split.length-1],fs)>=cw*.55)lines.push({s:"",blank:true});
         }
-        if(row.source)wrap("Suggestion à vérifier : "+row.source,cw,fs).forEach(s=>lines.push({s}));
+        if(row.source)wrap("Source : "+row.source,cw,fs).forEach(s=>lines.push({s}));
         blocks.push({lines});
       }return blocks;
     }
@@ -89,10 +89,10 @@
       const cmd=[];
       text(cmd,margin,24,"INFOCIVIC.CA | PRÉPARATION AUX URGENCES",mobile?9:10,true);
       text(cmd,margin,47,"Mon plan d’urgence numérique",mobile?18:22,true);
-      text(cmd,margin,65,"Créé le "+date+" · Vérifiez les coordonnées.",mobile?10:9);
+      text(cmd,margin,65,"Créé le "+date+" | Vérifiez les coordonnées.",mobile?10:9);
       cmd.push(...content);
       line(cmd,margin,H-35,W-2*margin);
-      text(cmd,margin,H-22,"InfoCivic — ressource indépendante · ITSAP.10.009",mobile?8:9);
+      text(cmd,margin,H-22,"InfoCivic | Ressource indépendante | ITSAP.10.009",mobile?8:9);
       text(cmd,W-margin-30,H-10,(i+1)+" / "+pages.length,8);
       const page=objects.length+1,stream=page+1;refs.push(page+" 0 R");
       objects.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+W+" "+H+"] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents "+stream+" 0 R >>");

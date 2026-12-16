@@ -1,4 +1,4 @@
-# InfoCivic — Crises numériques v1.1
+# InfoCivic — Crises numériques v1.2
 
 Routes: /preparation and /preparation/numerique. French, Quebec only. No articles yet.
 
@@ -42,7 +42,7 @@ The Quebec police directory adds 268 public directory records; see data/public-s
    the postal sector or municipality; missing facility coordinates may be estimated by up to
    four public station postal-code lookups, subject to a separate geocoding rate limit.
    Incomplete police coordinates prevent a guarantee of nearest station or jurisdiction.
-   Candidates appear in editable service dropdowns and never silently fill health/police fields.
+   The first nearby candidate is selected by default; it is editable and replaceable. Historical records do not establish emergency departments or police jurisdiction. The user must verify them.
 2. OpenAI search uses these public candidates as hints and searches current official sources.
    Only results with exact API-returned URL citations or search-source metadata (and official Quebec health host for hospital/CLSC)
    may prefill fields. A hospital must be explicitly reported as having an emergency department
@@ -50,7 +50,7 @@ The Quebec police directory adds 268 public directory records; see data/public-s
    cannot guarantee the facts, service status, or jurisdiction. Every suggestion must be reviewed.
 3. If lookup fails or lacks evidence, show historical data and preserve manual completion.
    Do not save AI outputs automatically to the permanent directory.
-4. Five optional steps guide the user through location, services, contacts, needs, and download.
+4. Four optional steps: location, public services, meeting places, and download. Contacts, financial information, medical needs and document locations are not collected in the website form and remain blank in the PDF.
    Data fields are editable; previous/next navigation preserves in-memory entries. Blank PDF is two Letter pages; long content can create more pages.
    Mobile PDF uses larger text. PDF supports French WinAnsi characters; unsupported characters
    are replaced. Do not enter account numbers, passwords or recovery codes.
@@ -79,3 +79,28 @@ The Quebec police directory adds 268 public directory records; see data/public-s
 
 Next: join Quebec M02 installations and capacities/services by official identifier;
 verify emergency-department and phone data, then prioritize validated local data over AI.
+
+## Optional public-place autocomplete
+
+The public directory index is generated at build time. The name/address dropdown
+searches local public records on-device. It does not transmit typing.
+
+To enable additional public places/address search, create a free Geoapify project
+(https://myprojects.geoapify.com/) and add the encrypted **GEOAPIFY_API_KEY** to
+the infocivic Cloudflare Worker production environment. Do not include it in GitHub.
+The service is hidden until the key and both rate limit bindings are present.
+The user explicitly opens a separate public-place search; only its query and
+optional municipality reach Geoapify. A selected public place ID can retrieve the
+published phone number, when present. No confidential plan fields are accepted.
+The search is debounced, rate-limited (12 per IP/minute, 40 per Cloudflare location),
+limited to Québec results, and falls back to manual entry. Provider free-plan quota
+is shared, not guaranteed by per-location Worker limits. Use Geoapify attribution
+and OpenStreetMap contributor attribution in both webpage and generated PDF.
+Test live with a valid production key; mocked tests do not establish live availability.
+
+Radio: default ICI Première Grand Montréal 95,1 FM for Montréal/Laval postal areas.
+Sources: Radio-Canada frequency directory (https://assistance.radio-canada.ca/hc/fr/articles/6422872178964-Quelles-sont-les-fr%C3%A9quences-d-ICI-PREMI%C3%88RE)
+and CRTC report (https://crtc.gc.ca/eng/publications/reports/rp120309a.htm).
+Reception is not guaranteed; other regions use optional sourced web lookup.
+No alternate station field. Municipal information means official municipal contact
+for instructions during an emergency, not an assumed shelter.

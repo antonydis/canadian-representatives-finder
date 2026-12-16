@@ -104,32 +104,38 @@
   "en": [
     "Digital emergency preparation",
     "Location lookup is optional. If you use it, your full postal code is sent to OpenNorth Represent to estimate the location and distances. Public postal codes of nearby police facilities may also be looked up. If you use AI-assisted search, OpenAI receives your postal code and public directory suggestions. You may choose the public directory only or complete the plan manually.",
-    "Your personal plan fields (including contacts and medical needs) stay in your browser and the PDF is generated on your device, without an account or submission of the plan. The preparation tool does not load usage analytics. Hosting and security services may still process technical request data as described in this policy. Keep downloaded PDFs with personal information in a secure place."
+    "The editable plan fields stay in your browser and the PDF is generated on your device, without an account or submission of the plan. The preparation tool does not load usage analytics. Hosting and security services may still process technical request data as described in this policy. Keep downloaded PDFs with personal information in a secure place.",
+    "If you open the optional public-place search, your search text and the municipality (when available) are sent to Geoapify; selecting a place may also send its public place ID to retrieve a phone number. Use this search for public places only. Family contacts, financial information, medical details and document locations are left blank in the PDF for you to complete offline."
   ],
   "fr": [
     "Préparation aux crises numériques",
     "La recherche de services est facultative. Si vous l’utilisez, votre code postal complet est transmis à Represent d’OpenNorth pour estimer la localisation et les distances. Les codes postaux publics de certains postes de police peuvent aussi être recherchés. Si vous utilisez la recherche assistée par IA, OpenAI reçoit votre code postal et les pistes des répertoires publics. Vous pouvez choisir le répertoire public uniquement ou remplir le plan à la main.",
-    "Les renseignements personnels du plan (dont les contacts et les besoins médicaux) restent dans votre navigateur. Le PDF est généré sur votre appareil, sans compte ni transmission du plan. L’outil de préparation ne charge pas de statistiques d’utilisation. L’hébergement et la sécurité peuvent néanmoins traiter les données techniques des demandes, comme indiqué dans cette politique. Conservez vos PDF personnels en lieu sûr."
+    "Les champs modifiables du plan restent dans votre navigateur. Le PDF est généré sur votre appareil, sans compte ni transmission du plan. L’outil de préparation ne charge pas de statistiques d’utilisation. L’hébergement et la sécurité peuvent néanmoins traiter les données techniques des demandes, comme indiqué dans cette politique. Conservez vos PDF personnels en lieu sûr.",
+    "Si vous ouvrez la recherche facultative de lieux publics, le texte recherché et la municipalité (si disponible) sont transmis à Geoapify. La sélection d’un lieu peut transmettre son identifiant public pour obtenir un numéro de téléphone. N’y recherchez que des lieux publics. Les contacts familiaux, les renseignements financiers, les besoins médicaux et l’emplacement des documents restent vides dans le PDF, à compléter hors ligne."
   ],
   "es": [
     "Preparación para crisis digitales",
     "La búsqueda de servicios es opcional. Si la utilizas, se envía tu código postal completo a Represent de OpenNorth para estimar la ubicación y las distancias. También pueden consultarse los códigos postales públicos de algunas dependencias policiales. Si utilizas la búsqueda asistida por IA, OpenAI recibe tu código postal y las sugerencias de los directorios públicos. Puedes elegir solo el directorio público o completar el plan manualmente.",
-    "Los datos personales del plan (incluidos contactos y necesidades médicas) permanecen en tu navegador y el PDF se genera en tu dispositivo, sin cuenta ni envío del plan. La herramienta de preparación no carga estadísticas de uso. Los servicios de alojamiento y seguridad pueden procesar datos técnicos de las solicitudes, según esta política. Guarda tus PDF personales de forma segura."
+    "Los campos editables del plan permanecen en tu navegador y el PDF se genera en tu dispositivo, sin cuenta ni envío del plan. La herramienta de preparación no carga estadísticas de uso. Los servicios de alojamiento y seguridad pueden procesar datos técnicos de las solicitudes, según esta política. Guarda tus PDF personales de forma segura.",
+    "Si abres la búsqueda opcional de lugares públicos, se envían a Geoapify el texto buscado y el municipio (si está disponible). Al seleccionar un lugar, también puede enviarse su identificador público para obtener el teléfono. Busca únicamente lugares públicos. Los contactos familiares, datos financieros, necesidades médicas y ubicación de documentos quedan en blanco en el PDF para completarlos sin conexión."
   ],
   "pt": [
     "Preparação para crises digitais",
     "A pesquisa de serviços é opcional. Se a utilizar, o código postal completo será enviado ao Represent da OpenNorth para estimar a localização e as distâncias. Também poderão ser consultados códigos postais públicos de algumas instalações policiais. Se utilizar a pesquisa com IA, a OpenAI recebe o código postal e as sugestões dos diretórios públicos. Pode escolher apenas o diretório público ou preencher o plano manualmente.",
-    "Os dados pessoais do plano (incluindo contactos e necessidades médicas) ficam no navegador; o PDF é gerado no dispositivo, sem conta nem envio do plano. A ferramenta não carrega estatísticas de utilização. Os serviços de alojamento e segurança podem tratar dados técnicos dos pedidos, conforme esta política. Guarde os PDFs pessoais em segurança."
+    "Os campos editáveis do plano ficam no navegador; o PDF é gerado no dispositivo, sem conta nem envio do plano. A ferramenta não carrega estatísticas de utilização. Os serviços de alojamento e segurança podem tratar dados técnicos dos pedidos, conforme esta política. Guarde os PDFs pessoais em segurança.",
+    "Se abrir a pesquisa opcional de locais públicos, o texto pesquisado e o município (se disponível) são enviados à Geoapify. A seleção pode enviar o identificador público do local para obter o telefone. Pesquise apenas locais públicos. Contactos familiares, dados financeiros, necessidades médicas e localização de documentos ficam em branco no PDF para preencher offline."
   ],
   "zh": [
     "数字危机准备",
     "服务查询是可选的。如果使用查询，完整邮政编码会发送给 OpenNorth Represent 以估算位置和距离，也可能查询一些警察设施的公开邮政编码。如果使用人工智能辅助搜索，OpenAI 会收到您的邮政编码和公开目录中的建议。您也可以仅使用公开目录或手动填写。",
-    "计划中的个人信息（包括联系人和医疗需求）留在浏览器中，PDF 在您的设备上生成，无需账户或提交计划。此工具不加载使用统计。托管和安全服务仍可能按本政策处理技术请求数据。请妥善保管个人 PDF。"
+    "计划中的可编辑信息留在浏览器中，PDF 在您的设备上生成，无需账户或提交计划。此工具不加载使用统计。托管和安全服务仍可能按本政策处理技术请求数据。请妥善保管个人 PDF。",
+    "如果开启可选的公共地点搜索，搜索文字和城市（如有）将发送给 Geoapify。选择地点后也可能发送其公开标识符以查询电话。请仅搜索公共地点。家庭联系人、财务资料、医疗需求和文件位置在 PDF 中留空，供您离线填写。"
   ],
   "tl": [
     "Paghahanda sa digital na krisis",
     "Opsyonal ang paghahanap ng serbisyo. Kung gagamitin ito, ipapadala ang buong postal code sa OpenNorth Represent upang tantiyahin ang lokasyon at distansiya. Maaari ring hanapin ang pampublikong postal code ng ilang himpilan ng pulisya. Kung gagamitin ang AI search, matatanggap ng OpenAI ang postal code at mga mungkahi mula sa pampublikong direktoryo. Maaari mong gamitin lamang ang direktoryo o manu-manong kumpletuhin ang plano.",
-    "Mananatili sa browser ang personal na impormasyon sa plano (kasama ang mga kontak at medikal na pangangailangan). Sa iyong device ginagawa ang PDF, nang walang account o pagpapadala ng plano. Hindi naglo-load ng usage analytics ang tool. Maaari pa ring maproseso ng hosting at security services ang teknikal na datos ayon sa patakarang ito. Itago nang ligtas ang mga personal na PDF."
+    "Mananatili sa browser ang mga nae-edit na field ng plano. Sa iyong device ginagawa ang PDF, nang walang account o pagpapadala ng plano. Hindi naglo-load ng usage analytics ang tool. Maaari pa ring maproseso ng hosting at security services ang teknikal na datos ayon sa patakarang ito. Itago nang ligtas ang mga personal na PDF.",
+    "Kung bubuksan ang opsyonal na paghahanap ng pampublikong lugar, ipapadala sa Geoapify ang hinahanap na teksto at munisipalidad (kung mayroon). Maaari ring ipadala ang public place ID para makuha ang telepono. Pampublikong lugar lamang ang hanapin. Blangko sa PDF ang mga kontak ng pamilya, datos sa pananalapi, medikal na pangangailangan at lokasyon ng dokumento upang punan offline."
   ]
 };
  const LANGS={en:'English',fr:'Français',es:'Español',pt:'Português',zh:'中文',tl:'Filipino'};

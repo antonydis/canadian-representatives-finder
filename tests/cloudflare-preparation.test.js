@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import directory from "../src-worker/preparation.generated.json" with {type:"json"};
 import {localCandidates,geocodePostal,distance,parseResponse,preparationServices} from "../src-worker/preparation.js";
+import {preparationPlaces} from "../src-worker/preparation-places.js";
 import worker from "../src-worker/index.js";
 const postal="H7N1A1";
 const request=(body)=>new Request("https://infocivic.ca/api/preparation/services",{method:"POST",headers:{"content-type":"application/json","CF-Connecting-IP":"192.0.2.1"},body:JSON.stringify(body)});
@@ -29,7 +30,7 @@ test("manual/local route works without OpenAI and never sends private plan field
  const cannotFetch=()=>{throw Error("no network expected");};
  const res=await preparationServices(request({postal_code:postal,local_only:true}),{},directory,cannotFetch);
  const local=await res.json();
- assert.equal(local.search_status,"local_only");assert.ok(local.candidates.police.length);assert.deepEqual(local.services,{});
+ assert.equal(local.search_status,"local_only");assert.ok(local.candidates.police.length);assert.equal(local.services.radio.frequency,"95,1 FM");
  const privateData=await preparationServices(request({postal_code:postal,contact:"Confidential"}),{},directory,cannotFetch);
  assert.equal(privateData.status,400);
  assert.equal((await preparationServices(request({postal_code:"M5V1A1"}),{},directory,cannotFetch)).status,400);
@@ -90,4 +91,36 @@ test("optional local lookup geocodes postal code with bounded rate limits and re
  assert.ok(result.candidates.hospital.length<=2);assert.ok(result.candidates.clsc.every(x=>typeof x.distance_km==="number"));assert.ok(result.candidates.police.length<=2);
  const limited=await preparationServices(request({postal_code:postal,local_only:true}),{...env,PREP_GEO_USER_LIMIT:{limit:async()=>({success:false})}},directory,()=>{throw Error("no calls");});
  assert.equal((await limited.json()).location_status,"postal_sector");
+});
+
+test("private form data is absent and public search index is generated locally",()=>{
+ const template=readFileSync("dist/preparation/numerique/index.html","utf8");
+ assert.match(template,/preparation-directory.js/);
+ for(const i of [1,3,4,5])assert.ok(!template.includes('id="group-'+i+'"'));
+ assert.ok(!template.includes("—"));
+ const script=readFileSync("dist/static/js/preparation-directory.js","utf8");
+ const indexed=JSON.parse(script.slice("window.PreparationDirectory=".length,-1));
+ assert.ok(indexed.hospital.length>0&&indexed.hospital.length<349);
+ assert.ok(indexed.police.every(x=>Object.keys(x).every(k=>["name","address","postal_code","phone","source"].includes(k))));
+});
+
+test("Geoapify is opt-in and fails closed without a secret, strips unrelated result fields and retrieves only the selected phone",async()=>{
+ const post=body=>new Request("https://infocivic.ca/api/preparation/places",{method:"POST",body:JSON.stringify(body)});
+ const rate={limit:async()=>({success:true})},env={GEOAPIFY_API_KEY:"test-only",PREP_PLACES_USER_LIMIT:rate,PREP_PLACES_GLOBAL_LIMIT:rate};
+ const id="a".repeat(56),fixture={name:"Bibliothèque",formatted:"1 rue Exemple, Laval, Québec",country_code:"ca",state:"Québec",result_type:"amenity",place_id:id,postcode:"H7N 1A1",lat:45,lon:-73,private_key:"not returned"};
+ let calls=0;
+ const fetcher=async url=>{
+  calls++;const u=new URL(url);assert.equal(u.hostname,"api.geoapify.com");assert.equal(u.searchParams.get("apiKey"),"test-only");
+  if(u.pathname.endsWith("autocomplete")){assert.equal(u.searchParams.get("text"),"Bibliothèque, Laval, Québec, Canada");return Response.json({results:[fixture,{...fixture,country_code:"us"}]});}
+  assert.equal(u.searchParams.get("id"),id);assert.equal(u.searchParams.get("features"),"details");
+  return Response.json({features:[{properties:{feature_type:"details",place_id:"b".repeat(56),contact:{phone:"514 555-0000"}}},{properties:{feature_type:"details",place_id:id,contact:{phone:"514 555-1234"}}}]});
+ };
+ assert.equal((await preparationPlaces(post({query:"Bibliothèque"}),{},fetcher)).status,503);
+ assert.equal((await preparationPlaces(post({query:"Bibliothèque",medical:"private"}),env,fetcher)).status,400);
+ assert.equal(calls,0);
+ const search=await (await preparationPlaces(post({query:"Bibliothèque",city:"Laval"}),env,fetcher)).json();
+ assert.equal(search.places.length,1);assert.equal(search.places[0].name,"Bibliothèque");assert.equal(search.places[0].phone,"");assert.ok(!Object.hasOwn(search.places[0],"private_key"));
+ const detail=await(await preparationPlaces(post({place_id:id}),env,fetcher)).json();assert.equal(detail.phone,"514 555-1234");
+ assert.equal(calls,2);
+ const limited=await preparationPlaces(post({query:"Bibliothèque"}),{...env,PREP_PLACES_USER_LIMIT:{limit:async()=>({success:false})}},fetcher);assert.equal(limited.status,429);assert.equal(calls,2);
 });

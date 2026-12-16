@@ -82,6 +82,16 @@
         "limit": 10,
         "period": 60
       }
+    },
+    {
+      "name": "PREP_PLACES_USER_LIMIT",
+      "namespace_id": "7081209",
+      "simple": {"limit": 12, "period": 60}
+    },
+    {
+      "name": "PREP_PLACES_GLOBAL_LIMIT",
+      "namespace_id": "7081210",
+      "simple": {"limit": 40, "period": 60}
     }
   ],
   "workers_dev": true

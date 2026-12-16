@@ -6,6 +6,7 @@
 <title>Crises numériques | InfoCivic</title>
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/css/preparation.css">
+<script defer src="/static/js/preparation-directory.js"></script>
 <script defer src="/static/js/preparation-pdf.js"></script>
 <script defer src="/static/js/preparation.js"></script>
 </head>
@@ -15,15 +16,14 @@
 <nav class="crumb" aria-label="Fil d'Ariane"><a href="/">Accueil</a> / Préparation aux urgences</nav>
 <section class="hero">
 <div><h1>Crises numériques</h1><p>Créez votre plan en cas de cyberattaque ou d’interruption des services essentiels, à garder sur votre téléphone et à imprimer.</p></div>
-<aside><strong>Gratuit. Sans inscription.</strong><p>5 étapes à votre rythme. Tous les champs sont facultatifs.</p></aside>
+<aside><strong>Gratuit. Sans inscription.</strong><p>4 étapes à votre rythme. Tous les champs sont facultatifs.</p></aside>
 </section>
 <nav class="progress-nav" aria-label="Étapes de préparation">
   <ol id="progress">
     <li><button id="progress-0" type="button" aria-current="step"><span>1</span>Localisation</button></li>
     <li><button id="progress-1" type="button"><span>2</span>Services</button></li>
-    <li><button id="progress-2" type="button"><span>3</span>Proches</button></li>
-    <li><button id="progress-3" type="button"><span>4</span>Besoins</button></li>
-    <li><button id="progress-4" type="button"><span>5</span>Télécharger</button></li>
+    <li><button id="progress-2" type="button"><span>3</span>Rassemblement</button></li>
+    <li><button id="progress-3" type="button"><span>4</span>Télécharger</button></li>
   </ol>
 </nav>
 <div id="editor">
@@ -31,43 +31,37 @@
 <h2 id="lookup-title" tabindex="-1">1. Ma localisation</h2>
 <p>Entrez votre code postal pour trouver les services près de chez vous au Québec.</p>
 <form id="lookup"><label for="postal">Code postal</label><div class="lookup-row"><input id="postal" maxlength="7" autocomplete="postal-code" placeholder="H7N 1A1" required><button id="lookup-button" class="primary" type="submit">Rechercher</button></div><label class="local-choice"><input id="local-only" type="checkbox"> Répertoire public uniquement (sans IA)</label></form>
-<p class="hint">Recherche facultative · <a href="/privacy?lang=fr#preparation-privacy">Confidentialité</a></p>
+<p class="hint">Recherche facultative | <a href="/privacy?lang=fr#preparation-privacy">Confidentialité</a></p>
 <p role="status" id="lookup-status"></p>
 <div class="step-actions"><button id="skip-location" type="button">Remplir à la main</button></div>
 </section>
 <section id="step-1" class="card step" hidden aria-labelledby="services-title">
 <div class="step-banner"><div><strong>Votre localisation</strong><div id="location-summary">Non renseignée</div></div><button id="change-location" type="button">Modifier</button></div>
 <h2 id="services-title" tabindex="-1">2. Mes services essentiels</h2>
-<p>Choisissez un établissement proposé ou indiquez le vôtre. Vérifiez les coordonnées et le territoire desservi.</p>
+<p>Nous avons présélectionné les services disponibles. Vous pouvez changer le choix ou modifier les renseignements. Vérifiez que l’hôpital dispose d’une urgence et que le poste de police dessert votre secteur.</p>
 <p id="service-status" class="hint" role="status"></p>
 <div id="group-0"></div>
-<details class="numbers-details"><summary>Numéros utiles au Québec (inclus dans le PDF)</summary><p class="hint">Si les réseaux sont indisponibles, essayez un autre moyen de communication disponible. En cas de danger imminent, cherchez de l’aide en lieu sûr.</p><div id="numbers"></div></details>
+<section class="numbers-details" aria-labelledby="numbers-title"><h3 id="numbers-title">Numéros utiles au Québec</h3><p class="hint">Ces numéros seront déjà inscrits dans votre plan. Vous n’avez rien à noter maintenant.</p><div id="numbers"></div><p class="hint">Si les réseaux sont indisponibles, essayez un autre moyen de communication disponible. En cas de danger imminent, cherchez de l’aide en lieu sûr.</p></section>
 <div class="step-actions"><button id="back-1" type="button">Précédent</button><button id="next-1" class="primary" type="button">Continuer</button></div>
 </section>
 <section id="step-2" class="card step" hidden aria-labelledby="contacts-title">
-<h2 id="contacts-title" tabindex="-1">3. Mes proches et notre communication</h2>
-<p>Choisissez les personnes à joindre et les lieux où vous retrouver. Vous pouvez laisser des champs vides.</p>
-<div id="group-1"></div><div id="group-2"></div><div id="group-3"></div>
+<h2 id="contacts-title" tabindex="-1">3. Nos lieux de rassemblement</h2>
+<p>Choisissez deux endroits où retrouver vos proches, par exemple une bibliothèque ou un centre communautaire. Si vous préférez, inscrivez-les directement dans votre plan après l’avoir téléchargé.</p>
+<div id="group-2"></div>
 <div class="step-actions"><button id="back-2" type="button">Précédent</button><button id="next-2" class="primary" type="button">Continuer</button></div>
 </section>
-<section id="step-3" class="card step" hidden aria-labelledby="needs-title">
-<h2 id="needs-title" tabindex="-1">4. Mes besoins essentiels</h2>
-<p>Prévoyez vos solutions de rechange et l’emplacement de vos documents. N’inscrivez aucun mot de passe, NIP ou code de récupération.</p>
-<div id="group-4"></div><div id="group-5"></div>
-<div class="step-actions"><button id="back-3" type="button">Précédent</button><button id="next-3" class="primary" type="button">Continuer</button></div>
-</section>
-<section id="step-4" class="card step download" hidden aria-labelledby="download-title">
-<h2 id="download-title" tabindex="-1">5. Télécharger mon plan</h2>
+<section id="step-3" class="card step download" hidden aria-labelledby="download-title">
+<h2 id="download-title" tabindex="-1">4. Télécharger mon plan</h2>
 <p id="review-summary"></p>
-<p>Vérifiez vos renseignements et complétez les champs manquants maintenant ou à la main après impression.</p>
-<div class="buttons"><button class="primary" type="button" id="mobile">Télécharger — téléphone (PDF)</button><button type="button" id="print">Télécharger — impression (PDF)</button><button type="button" id="blank">Télécharger — fiche vierge (PDF)</button></div>
+<p>Les espaces pour vos contacts, vos finances, vos besoins médicaux et vos documents sont laissés vides. Complétez-les sur papier ou dans votre application PDF, sans les saisir sur le site.</p>
+<div class="buttons"><button class="primary" type="button" id="mobile">PDF pour téléphone</button><button type="button" id="print">PDF à imprimer</button><button type="button" id="blank">PDF vierge</button></div>
 <p role="status" id="download-status"></p>
 <p class="hint">Gardez votre PDF sur votre téléphone, vérifiez son ouverture en mode avion et imprimez une copie. Protégez vos renseignements médicaux et familiaux.</p>
-<div class="step-actions"><button id="back-4" type="button">Précédent</button><button id="review-services" type="button">Revoir les services</button></div>
+<div class="step-actions"><button id="back-3" type="button">Précédent</button><button id="review-services" type="button">Revoir les services</button></div>
 </section>
 </div>
-<section class="sources"><h2>Sources et conseils</h2><p>Initiative indépendante · <a href="https://www.cyber.gc.ca/en/guidance/preparing-digital-disruption-itsap10009" rel="noreferrer">Centre canadien pour la cybersécurité (ITSAP.10.009)</a> · <a href="/privacy?lang=fr#preparation-privacy">Confidentialité</a>. Vérifiez les données avant utilisation.</p></section>
+<section class="sources"><h2>Sources et conseils</h2><p>Initiative indépendante | <a href="https://www.cyber.gc.ca/en/guidance/preparing-digital-disruption-itsap10009" rel="noreferrer">Centre canadien pour la cybersécurité (ITSAP.10.009)</a> | <a href="/privacy?lang=fr#preparation-privacy">Confidentialité</a>. Vérifiez les données avant utilisation.</p></section>
 <noscript>Activez JavaScript pour modifier le plan et générer les fichiers PDF localement.</noscript>
 </main>
-<footer>InfoCivic · L’essentiel, à portée de main. Même sans Internet.</footer>
+<footer>InfoCivic | L’essentiel, à portée de main. Même sans Internet.</footer>
 </body></html>

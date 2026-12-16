@@ -1,3 +1,4 @@
+import { plausibleHospital, policeEligible } from "../src-worker/preparation.js";
 import { buildPreparationData } from "./preparation-data.mjs";
 import { cpSync, copyFileSync, mkdirSync, readFileSync, writeFileSync, readdirSync, rmSync } from "node:fs";
 import { resolve, join } from "node:path";
@@ -40,5 +41,17 @@ mkdirSync(join(out, "api"), { recursive: true });
 writeFileSync(join(root, "src-worker/translations.generated.json"), JSON.stringify(translations));
 mkdirSync(join(out,"preparation","numerique"),{recursive:true});
 copyFileSync(join(root,"web/templates/preparation.html"),join(out,"preparation","numerique","index.html"));
-buildPreparationData(root);
+const directory=buildPreparationData(root);
+// The public lookup index is downloaded once. Names typed into form inputs
+// are matched on the device; no per-keystroke requests or personal details.
+const healthSource="https://www.statcan.gc.ca/en/lode/databases/odhf";
+const policeSource="https://open.canada.ca/data/en/dataset/87bc7be0-a935-454f-a3db-9dae8a8354ba";
+const publicDirectory={};
+for(const [kind,list] of Object.entries(directory)){
+ publicDirectory[kind]=list.filter(r=>kind==="hospital"?plausibleHospital(r):kind==="police"?policeEligible(r):true).map(r=>({
+  name:r.name,address:[r.address,r.city,r.postal_code].filter(Boolean).join(", "),postal_code:r.postal_code,
+  phone:r.phone||"",source:kind==="police"?policeSource:healthSource
+ }));
+}
+writeFileSync(join(out,"static/js/preparation-directory.js"),"window.PreparationDirectory="+JSON.stringify(publicDirectory)+";");
 console.log("Built InfoCivic static assets and translation bundle.");
