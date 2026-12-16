@@ -1,4 +1,4 @@
-# InfoCivic — Crises numériques v1.2
+# InfoCivic — Crises numériques v1.3
 
 Routes: /preparation and /preparation/numerique. French, Quebec only. No articles yet.
 
@@ -88,9 +88,12 @@ searches local public records on-device. It does not transmit typing.
 To enable additional public places/address search, create a free Geoapify project
 (https://myprojects.geoapify.com/) and add the encrypted **GEOAPIFY_API_KEY** to
 the infocivic Cloudflare Worker production environment. Do not include it in GitHub.
-The service is hidden until the key and both rate limit bindings are present.
-The user explicitly opens a separate public-place search; only its query and
-optional municipality reach Geoapify. A selected public place ID can retrieve the
+The availability flag is returned after postal lookup when the key and both rate
+limit bindings are present. Public-place name and address fields use a shared
+inline dropdown; local results are immediate and Geoapify results follow after
+750 ms. Online autocomplete is enabled by default when configured, with a prominent
+synchronized off switch on both steps. Only the typed public-place query and
+optional municipality reach Geoapify. Turning it off cancels pending requests. A selected public place ID can retrieve the
 published phone number, when present. No confidential plan fields are accepted.
 The search is debounced, rate-limited (12 per IP/minute, 40 per Cloudflare location),
 limited to Québec results, and falls back to manual entry. Provider free-plan quota

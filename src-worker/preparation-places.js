@@ -1,4 +1,4 @@
-/** Optional public-place lookup. Only explicit public searches reach Geoapify. */
+/** Optional public-place lookup. Only public-place autocomplete queries reach Geoapify. */
 const reply=(data,status=200)=>Response.json(data,{status,headers:{"cache-control":"no-store","x-content-type-options":"nosniff"}});
 const clean=(s,n=200)=>typeof s==="string"?s.replace(/[—–]/g,"-").replace(/\s+/g," ").trim().slice(0,n):"";
 const validPhone=s=>typeof s==="string"&&/^(?:\+?1[ .-]?)?\(?[2-9]\d{2}\)?[ .-]?\d{3}[ .-]?\d{4}$/.test(s.trim())?s.trim():"";

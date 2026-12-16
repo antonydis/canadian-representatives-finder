@@ -38,7 +38,15 @@
   const rowMap=new Map(groups.flatMap(g=>g.rows.map(r=>[r[0],r])));
   const onlineGroups=new Set([0,2]);
   let searchPostal="",searchCity="";
-  const onlineSearches=[];
+  let placesAvailable=false,onlinePlaces=true;
+  const autocompleteClosers=[];
+  const dismissSuggestions=()=>autocompleteClosers.forEach(close=>close());
+  function updateOnlineControls(){
+    for(const n of [1,2]){
+      byId("places-control-"+n).hidden=!placesAvailable;
+      byId("places-enabled-"+n).checked=onlinePlaces;
+    }
+  }
   const fold=v=>String(v||"").normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
   const matching=(id,query)=>{
     const q=fold(query);if(q.length<2)return [];
@@ -61,6 +69,7 @@
   let currentStep=0, maxStep=0, locationLabel="Non renseignée";
   const steps=["lookup-title","services-title","contacts-title","download-title"];
   function showStep(n,focus=true){
+    dismissSuggestions();
     currentStep=n;maxStep=Math.max(maxStep,n);
     for(let i=0;i<steps.length;i++){
       byId("step-"+i).hidden=i!==n;
@@ -80,6 +89,11 @@
   byId("skip-location").addEventListener("click",()=>showStep(1));
   byId("change-location").addEventListener("click",()=>showStep(0));
   byId("review-services").addEventListener("click",()=>showStep(1));
+  for(const n of [1,2])byId("places-enabled-"+n).addEventListener("change",()=>{
+    onlinePlaces=byId("places-enabled-"+n).checked;
+    dismissSuggestions();updateOnlineControls();
+  });
+  updateOnlineControls();
   function showSource(id,item){
     const box=sourceMap.get(id),anchor=el("a",item.source==="https://www.geoapify.com/"?"Geoapify":"Source");
     if(!box)return;
@@ -96,71 +110,97 @@
     showSource(id,item);
     return true;
   }
-  function attachAutocomplete(id,input,label,wrap){
-    if(!["hospital","clsc","police","meeting1","meeting2","pharmacy"].includes(id)||!["Nom","Adresse"].includes(label))return;
-    const list=el("datalist");list.id=input.id+"-list";input.setAttribute("list",list.id);
-    let matches=new Map();
-    input.addEventListener("input",()=>{
-      if(matches.has(input.value)){
-        const item=matches.get(input.value);matches=new Map();list.replaceChildren();
-        if(applySuggestion(id,item,true,true)){if(selectMap.has(id))selectMap.get(id).select.value="";return;}
+  async function completePlacePhone(id,item,selection){
+    if(item.phone||!item.place_id||!inputMap.has(id+"-2")||id.startsWith("meeting"))return;
+    try{
+      const res=await fetch("/api/preparation/places",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({place_id:item.place_id})});
+      if(!res.ok)return;
+      const data=await res.json();
+      if(origins.get(id)===selection&&!selection.edited&&typeof data.phone==="string"&&data.phone){
+        const phone=inputMap.get(id+"-2");if(phone.value)return;
+        phone.value=data.phone;selection.entries=selection.entries.map(([k,v])=>[k,k===id+"-2"?data.phone:v]);
       }
-      matches=new Map();list.replaceChildren();
-      for(const item of matching(id,input.value)){
-        const base=label==="Adresse"?item.address:item.name;
-        if(!base)continue;
-        const value=matches.has(base)?base+" ("+(item.postal_code||item.address)+")":base;
-        if(matches.has(value))continue;
-        const option=el("option");option.value=value;option.label=label==="Adresse"?item.name:(item.address||item.name);
-        list.append(option);matches.set(value,item);
-      }
-    });
-    wrap.append(list);
+    }catch{}
   }
-  function attachOnlineSearch(id,container){
-    if(!["hospital","clsc","police","pharmacy","municipality","meeting1","meeting2"].includes(id))return;
-    const details=el("details","","place-search");details.hidden=true;onlineSearches.push(details);
-    details.append(el("summary","Chercher un autre lieu public"));
-    const label=el("label","Nom ou adresse du lieu public");const input=el("input");
-    input.id=id+"-public-search";label.htmlFor=input.id;input.maxLength=100;input.autocomplete="off";
-    const notice=el("p","Recherche en ligne : saisissez uniquement un lieu public, pas une adresse personnelle.","hint");
-    const status=el("p","","hint");status.setAttribute("role","status");const results=el("div","","place-results");
-    const attribution=el("p","","hint");const geo=el("a","Geoapify");geo.href="https://www.geoapify.com/";geo.target="_blank";geo.rel="noopener";const osm=el("a","© OpenStreetMap");osm.href="https://www.openstreetmap.org/copyright";osm.target="_blank";osm.rel="noopener";attribution.append(geo,document.createTextNode(" | "),osm);
-    details.append(notice,label,input,status,results,attribution);container.append(details);
-    let timer,version=0;
+  function attachAutocomplete(id,input,label,wrap){
+    if(!["hospital","clsc","police","pharmacy","municipality","meeting1","meeting2"].includes(id)||!["Nom","Adresse"].includes(label))return;
+    const panel=el("div","","autocomplete-panel");panel.hidden=true;
+    const list=el("div","","place-results");list.id=input.id+"-list";list.setAttribute("role","listbox");list.setAttribute("aria-label","Lieux proposés");
+    const status=el("div","","autocomplete-status");status.setAttribute("role","status");
+    const attribution=el("div","","autocomplete-attribution");attribution.hidden=true;
+    const geo=el("a","Geoapify");geo.href="https://www.geoapify.com/";geo.target="_blank";geo.rel="noopener";
+    const osm=el("a","© OpenStreetMap");osm.href="https://www.openstreetmap.org/copyright";osm.target="_blank";osm.rel="noopener";
+    attribution.append(geo,document.createTextNode(" | "),osm);
+    panel.append(list,status,attribution);wrap.append(panel);
+    input.setAttribute("role","combobox");input.setAttribute("aria-autocomplete","list");input.setAttribute("aria-controls",list.id);input.setAttribute("aria-expanded","false");
+    let timer,controller,version=0,local=[],remote=[],shown=[],active=-1;
+    function stop(){
+      clearTimeout(timer);controller?.abort();controller=null;++version;
+    }
+    function close(){
+      stop();local=[];remote=[];shown=[];active=-1;list.replaceChildren();status.textContent="";attribution.hidden=true;panel.hidden=true;
+      input.setAttribute("aria-expanded","false");input.removeAttribute("aria-activedescendant");
+    }
+    autocompleteClosers.push(close);
+    function highlight(index){
+      active=index;input.removeAttribute("aria-activedescendant");
+      shown.forEach((item,i)=>{const option=list.children[i];option.setAttribute("aria-selected",String(i===active));if(i===active){input.setAttribute("aria-activedescendant",option.id);option.scrollIntoView({block:"nearest"});}});
+    }
+    function select(item){
+      if(!item)return;
+      dismissSuggestions();
+      if(!applySuggestion(id,item,!item.place_id,true))return;
+      if(selectMap.has(id))selectMap.get(id).select.value="";
+      if(item.place_id&&onlinePlaces)void completePlacePhone(id,item,origins.get(id));
+    }
+    function render(message=""){
+      const combined=new Map();
+      for(const item of [...local,...remote]){
+        if(!item?.name||!item?.address)continue;
+        const key=fold(item.name)+"|"+fold(item.address);if(!combined.has(key))combined.set(key,item);
+      }
+      shown=[...combined.values()].slice(0,10);active=-1;input.removeAttribute("aria-activedescendant");list.replaceChildren();
+      shown.forEach((item,i)=>{
+        const option=el("div","","place-result");option.id=input.id+"-option-"+i;option.setAttribute("role","option");option.setAttribute("aria-selected","false");
+        option.append(el("strong",item.name),el("span",item.address));
+        option.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")e.preventDefault();});
+        option.addEventListener("click",()=>select(item));list.append(option);
+      });
+      status.textContent=message;attribution.hidden=!shown.some(item=>item.place_id);
+      panel.hidden=!shown.length&&!message;input.setAttribute("aria-expanded",String(!panel.hidden));
+    }
     input.addEventListener("input",()=>{
-      clearTimeout(timer);const current=++version,query=input.value.trim();results.replaceChildren();status.textContent="";
-      if(query.length<3)return;
+      stop();const current=version,query=input.value.trim();
+      local=matching(id,query);remote=[];
+      const online=placesAvailable&&onlinePlaces&&query.length>=3;
+      render(online?"Recherche de lieux...":"");
+      if(!online)return;
       timer=setTimeout(async()=>{
-        status.textContent="Recherche en cours...";
+        if(current!==version||!onlinePlaces||!placesAvailable)return;
+        controller=new AbortController();
         try{
-          const res=await fetch("/api/preparation/places",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query,city:searchCity})});
+          const res=await fetch("/api/preparation/places",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query:query.slice(0,100),city:searchCity}),signal:controller.signal});
           if(current!==version)return;
           if(!res.ok)throw Error();
           const data=await res.json();if(current!==version)return;
-          status.textContent=data.places?.length?"Choisissez un lieu.":"Aucun lieu trouvé. Vous pouvez le saisir à la main.";
-          for(const item of data.places||[]){
-            const button=el("button","","place-result");button.type="button";
-            button.append(el("strong",item.name),el("span",item.address));
-            button.addEventListener("click",async()=>{
-              if(!applySuggestion(id,item,false,true))return;
-              if(selectMap.has(id))selectMap.get(id).select.value="";
-              const selection=origins.get(id);
-              input.value="";results.replaceChildren();details.open=false;status.textContent="";++version;
-              if(!item.phone&&inputMap.has(id+"-2")&&!id.startsWith("meeting")){
-                try{
-                  const res=await fetch("/api/preparation/places",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({place_id:item.place_id})});
-                  if(!res.ok)return;const data=await res.json();
-                  if(origins.get(id)===selection&&!selection.edited&&typeof data.phone==="string"&&data.phone){inputMap.get(id+"-2").value=data.phone;selection.entries=selection.entries.map(([k,v])=>[k,k===id+"-2"?data.phone:v]);}
-                }catch{}
-              }
-            });
-            results.append(button);
-          }
-        }catch{if(current===version)status.textContent="Recherche indisponible. Saisissez le lieu à la main.";}
-      },650);
+          remote=Array.isArray(data.places)?data.places:[];
+          render(local.length||remote.length?"":"Aucun lieu trouvé. Vous pouvez continuer la saisie.");
+        }catch{if(current===version)render("Recherche en ligne indisponible. Vous pouvez continuer la saisie.");}
+      },750);
     });
-    details.addEventListener("toggle",()=>{if(!details.open){clearTimeout(timer);++version;}});
+    input.addEventListener("keydown",e=>{
+      if(e.key==="Escape"){close();return;}
+      if(panel.hidden||!shown.length)return;
+      if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+        e.preventDefault();highlight(e.key==="ArrowDown"?(active+1)%shown.length:(active<=0?shown.length-1:active-1));
+      }else if(e.key==="Enter"&&active>=0){e.preventDefault();select(shown[active]);}
+      else if(e.key==="Tab"){close();}
+    });
+    // A suggestion may be tapped on mobile. Let the click settle before hiding it.
+    wrap.addEventListener("focusout",e=>{
+      if(e.relatedTarget&&wrap.contains(e.relatedTarget))return;
+      const current=version;setTimeout(()=>{if(current===version&&!wrap.contains(document.activeElement))close();},180);
+    });
   }
   for(const [i,g] of groups.entries()){
     if(!onlineGroups.has(i))continue;
@@ -174,6 +214,7 @@
         const select=el("select");select.id=id+"-choices";choice.append(label,select);
         selectMap.set(id,{choice,select});
         select.addEventListener("change",()=>{
+          dismissSuggestions();
           const option=optionsMap.get(id)?.[Number(select.value)];
           if(select.value===""||!option)return;
           if(!applySuggestion(id,option.item,option.historical,true))select.value="";
@@ -190,7 +231,7 @@
         });
         wrap.append(l,input);attachAutocomplete(id,input,label,wrap);fields.append(wrap);
       });
-      const source=el("p","","source");sourceMap.set(id,source);f.append(fields,source);attachOnlineSearch(id,f);section.append(f);
+      const source=el("p","","source");sourceMap.set(id,source);f.append(fields,source);section.append(f);
     }
     byId("group-"+i).append(section);
   }
@@ -230,7 +271,7 @@
       if(!response.ok)throw new Error("lookup");
       const data=await response.json(),services=data.services||{},candidates=data.candidates||{};
       searchPostal=postal;searchCity=typeof data.city==="string"?data.city:"";
-      for(const search of onlineSearches)search.hidden=!data.places_enabled;
+      dismissSuggestions();placesAvailable=Boolean(data.places_enabled);updateOnlineControls();
       // Replace only untouched previous suggestions; a manually edited service stays intact.
       for(const [id,previous] of origins){
         if(previous.edited)continue;

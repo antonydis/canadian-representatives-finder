@@ -22,7 +22,11 @@ global.document={createElement:()=>new E(),createTextNode:text=>text,getElementB
 let output;
 global.URL.createObjectURL=blob=>{output=blob;return "blob:test";};
 global.URL.revokeObjectURL=()=>{};
-global.setTimeout=()=>{};
+const timers=new Map();let timerId=0;
+global.setTimeout=(fn,delay)=>{const id=++timerId;timers.set(id,{fn,delay});return id;};
+global.clearTimeout=id=>timers.delete(id);
+async function flushSearches(){for(const [id,t] of [...timers])if(t.delay===750){timers.delete(id);await t.fn();}}
+
 global.PreparationDirectory={hospital:[{name:"Hôpital B",address:"Adresse B",phone:"514 555-1234",source:"https://www.statcan.gc.ca/"}],clsc:[],police:[]};
 require("../web/static/js/preparation-pdf.js");
 require("../web/static/js/preparation.js");
@@ -38,18 +42,49 @@ require("../web/static/js/preparation.js");
  byId("postal").value="H7N 1A1";byId("local-only").checked=true;
  global.confirm=()=>true;
  const candidate={name:"Hôpital A",address:"Adresse A",phone:"",source:"https://www.statcan.gc.ca/",distance_km:1.2};
+ const requests=[];
  global.fetch=async (url,opts)=>{
+  if(url==="/api/preparation/places"){
+    const body=JSON.parse(opts.body);requests.push(body);
+    if(body.place_id)return {ok:true,json:async()=>({phone:"514 555-4321"})};
+    return {ok:true,json:async()=>({places:[{name:"Pharmacie Exemple",address:"123 rue Exemple, Laval",phone:"",place_id:"a".repeat(56),source:"https://www.geoapify.com/"}]})};
+  }
   assert.equal(url,"/api/preparation/services");
   assert.deepEqual(JSON.parse(opts.body),{postal_code:"H7N1A1",local_only:true});
-  return {ok:true,json:async()=>({location_status:"postal_centroid",candidates:{hospital:[candidate,{...candidate,name:"Hôpital B",address:"Adresse B",phone:"514 555-1234",distance_km:3}]},services:{}})};
+  return {ok:true,json:async()=>({location_status:"postal_centroid",places_enabled:true,city:"Laval",candidates:{hospital:[candidate,{...candidate,name:"Hôpital B",address:"Adresse B",phone:"514 555-1234",distance_km:3}]},services:{}})};
  };
  await byId("lookup").handlers.submit({preventDefault(){}});
  assert.equal(byId("step-1").hidden,false);assert.equal(byId("hospital-choices").children.length,3);
  assert.equal(byId("hospital-0").value,"Hôpital A");assert.equal(byId("hospital-choices").value,"0");
  byId("hospital-0").value="Hôp";byId("hospital-0").handlers.input();
  assert.equal(byId("hospital-0-list").children.length,2);
- byId("hospital-0").value="Hôpital B";byId("hospital-0").handlers.input();
+ byId("hospital-0-list").children[1].click();
  assert.equal(byId("hospital-1").value,"Adresse B");assert.equal(byId("hospital-2").value,"514 555-1234");
+ assert.equal(requests.length,0);
+ assert.equal(byId("places-control-1").hidden,false);
+ byId("pharmacy-0").value="Pha";byId("pharmacy-0").handlers.input();
+ byId("pharmacy-0").value="Pharmacie";byId("pharmacy-0").handlers.input();assert.equal(requests.length,0);
+ await flushSearches();assert.deepEqual(requests,[{query:"Pharmacie",city:"Laval"}]);
+ assert.equal(byId("pharmacy-0-list").children.length,1);
+ byId("pharmacy-0-list").children[0].click();await Promise.resolve();await Promise.resolve();
+ assert.equal(byId("pharmacy-0").value,"Pharmacie Exemple");assert.equal(byId("pharmacy-1").value,"123 rue Exemple, Laval");assert.equal(byId("pharmacy-2").value,"514 555-4321");
+ assert.equal(requests.length,2);
+ // Address fields support the same search, with accessible keyboard selection.
+ byId("pharmacy-1").value="123 rue";byId("pharmacy-1").handlers.input();await flushSearches();
+ assert.equal(requests[2].query,"123 rue");
+ byId("pharmacy-1").handlers.keydown({key:"ArrowDown",preventDefault(){}});
+ assert.equal(byId("pharmacy-1").attributes["aria-activedescendant"],"pharmacy-1-option-0");
+ byId("pharmacy-1").handlers.keydown({key:"Enter",preventDefault(){}});
+ assert.equal(byId("pharmacy-1").value,"123 rue Exemple, Laval");await Promise.resolve();await Promise.resolve();
+ // The synchronized switch prevents sending private text, and cancels pending requests.
+ byId("meeting1-1").value="Lieu avant désactivation";byId("meeting1-1").handlers.input();
+ byId("places-enabled-1").checked=false;byId("places-enabled-1").handlers.change();
+ assert.equal(byId("places-enabled-2").checked,false);
+ const sent=requests.length;
+ byId("meeting1-1").value="Adresse privée";byId("meeting1-1").handlers.input();await flushSearches();
+ assert.equal(requests.length,sent);
+ byId("meeting1-1").value="";
+ 
  byId("hospital-0").value="Mon hôpital";byId("hospital-0").handlers.input();
  byId("change-location").click();await byId("lookup").handlers.submit({preventDefault(){}});
  assert.equal(byId("hospital-0").value,"Mon hôpital");
