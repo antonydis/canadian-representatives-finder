@@ -37,7 +37,7 @@ require("../web/static/js/preparation.js");
  byId("next-1").click();assert.equal(byId("progress-2").attributes["aria-current"],"step");
  assert.equal(nodes.has("contact1-0"),false);assert.equal(nodes.has("medical-0"),false);assert.equal(nodes.has("bank1-0"),false);
  // The same Letter PDF is available when all fields are left blank.
- byId("progress-3").click();byId("print").click();
+ byId("progress-4").click();byId("print").click();
  const blank=Buffer.from(await output.arrayBuffer());
  assert(blank.toString().includes("/Count 2 "));
  if(process.env.PDF_TEST_OUTPUT)fs.writeFileSync(process.env.PDF_TEST_OUTPUT+"-blank.pdf",blank);
@@ -59,7 +59,7 @@ require("../web/static/js/preparation.js");
   }
   assert.equal(url,"/api/preparation/services");
   assert.deepEqual(JSON.parse(opts.body),{postal_code:"H7N1A1"});
-  return {ok:true,json:async()=>({location_status:"postal_centroid",places_enabled:true,city:"Laval",candidates:{hospital:[candidate,{...candidate,name:"Hôpital B",address:"Adresse B",phone:"514 555-1234",distance_km:3}]},services:{}})};
+  return {ok:true,json:async()=>({location_status:"postal_centroid",places_enabled:true,city:"Laval",candidates:{hospital:[candidate,{...candidate,name:"Hôpital B",address:"Adresse B",phone:"514 555-1234",distance_km:3}],power:[{name:"Hydro-Québec",phone:"1 800 790-2424",source:"https://pannes.hydroquebec.com/pannes/en-cas-de-panne/"}]},services:{}})};
  };
  await byId("lookup").handlers.submit({preventDefault(){}});
  assert.equal(byId("step-1").hidden,false);assert.equal(byId("hospital-choices").children.length,3);
@@ -112,16 +112,27 @@ require("../web/static/js/preparation.js");
  byId("change-location").click();await byId("lookup").handlers.submit({preventDefault(){}});
  assert.equal(byId("hospital-0").value,"Mon hôpital");
  byId("progress-3").click();assert.equal(byId("step-3").hidden,false);
+ assert.equal(byId("power-0").value,"Hydro-Québec");assert.equal(byId("power-1").value,"1 800 790-2424");
+ assert.equal(nodes.has("medical-0"),false);assert.equal(nodes.has("paper-0"),false);assert.equal(nodes.has("offline-0"),false);
+ byId("next-3").click();assert.equal(byId("step-4").hidden,false);
  byId("print").click();
  const pdf=Buffer.from(await output.arrayBuffer());
  assert(pdf.toString().startsWith("%PDF-1.4"));
  assert(pdf.toString().includes("%%EOF"));
  assert(pdf.toString().includes("/Count 2 "));
- for(const value of ["Lieu public","Lieu personnalisé","Proche 1","Infocivic"]){
+ for(const value of ["Lieu public","Lieu personnalisé","Proche 1","Infocivic","Hydro-Québec","Besoins médicaux","Quel numéro appeler ?"]){
   assert(pdf.toString().includes(Buffer.from(value,"latin1").toString("hex")));
  }
- assert(!pdf.toString().includes(Buffer.from("Information municipale","latin1").toString("hex")));
+ for(const value of ["Information municipale","Mes réflexes en cas de crise","Documents essentiels","Sauvegardes hors ligne"]){
+  assert(!pdf.toString().includes(Buffer.from(value,"latin1").toString("hex")));
+ }
+ const pos=value=>pdf.toString().indexOf(Buffer.from(value,"latin1").toString("hex"));
+ assert(pos("Mes proches")<pos("Mes services essentiels"));assert(pos("Mes services essentiels")<pos("Quel numéro appeler ?"));
  if(process.env.PDF_TEST_OUTPUT)fs.writeFileSync(process.env.PDF_TEST_OUTPUT+"-print.pdf",pdf);
+ byId("progress-3").click();
+ byId("power-0").value="Hydro-Test";byId("power-0").handlers.input();
+ byId("power-1").value="514 555-1234";byId("power-1").handlers.input();byId("next-3").click();byId("print").click();
+ assert(byId("numbers").children.some(x=>x.children[1].children[0].textContent==="Panne d’électricité : Hydro-Test"));
  // Legal-sized fields can wrap; no data is silently truncated by the writer.
  byId("hospital-0").value="Long établissement ".repeat(5);
  byId("hospital-1").value="Une adresse très longue à conserver ".repeat(4);

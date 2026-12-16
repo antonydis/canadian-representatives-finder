@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import directory from "../src-worker/preparation.generated.json" with {type:"json"};
 import {localCandidates,geocodePostal,distance,parseResponse,preparationServices} from "../src-worker/preparation.js";
+import {powerCandidates} from "../src-worker/preparation-power.js";
 import {preparationPlaces} from "../src-worker/preparation-places.js";
 import worker from "../src-worker/index.js";
 const postal="H7N1A1";
@@ -88,7 +89,7 @@ test("optional local lookup geocodes postal code with bounded rate limits and re
  const fake=async(url)=>{calls++;assert.match(url,/^https:\/\/represent.opennorth.ca\/postcodes\//);const pc=url.split("/")[4];return Response.json({code:pc,province:"QC",city:"Laval",centroid:{type:"Point",coordinates:[-73.7,45.5]}});};
  const res=await preparationServices(request({postal_code:postal,local_only:true}),env,directory,fake);
  const result=await res.json();assert.equal(result.location_status,"postal_centroid");assert.ok(calls>=1&&calls<=5);
- assert.ok(result.candidates.hospital.length<=2);assert.ok(result.candidates.clsc.every(x=>typeof x.distance_km==="number"));assert.ok(result.candidates.police.length<=2);
+ assert.ok(result.candidates.hospital.length<=2);assert.ok(result.candidates.clsc.every(x=>typeof x.distance_km==="number"));assert.ok(result.candidates.police.length<=2);assert.equal(result.candidates.power[0].name,"Hydro-Québec");
  const limited=await preparationServices(request({postal_code:postal,local_only:true}),{...env,PREP_GEO_USER_LIMIT:{limit:async()=>({success:false})}},directory,()=>{throw Error("no calls");});
  assert.equal((await limited.json()).location_status,"postal_sector");
 });
@@ -123,4 +124,15 @@ test("Geoapify is opt-in and fails closed without a secret, strips unrelated res
  const detail=await(await preparationPlaces(post({place_id:id}),env,fetcher)).json();assert.equal(detail.phone,"514 555-1234");
  assert.equal(calls,2);
  const limited=await preparationPlaces(post({query:"Bibliothèque"}),{...env,PREP_PLACES_USER_LIMIT:{limit:async()=>({success:false})}},fetcher);assert.equal(limited.status,429);assert.equal(calls,2);
+});
+
+test("power providers use official city-level candidates and leave unknown cities blank",()=>{
+ assert.equal(powerCandidates("Laval")[0].name,"Hydro-Québec");
+ assert.equal(powerCandidates("Westmount")[0].phone,"514 989-5201");
+ assert.deepEqual(powerCandidates("Saguenay").map(r=>r.name),["Hydro-Québec","Hydro-Jonquière"]);
+ assert.equal(powerCandidates("Saint-Jean-Baptiste")[0].phone,"1 800 267-5583");
+ assert.equal(powerCandidates("Rougemont").length,2);
+ assert.equal(powerCandidates("").length,0);
+ assert.ok(powerCandidates("Alma")[0].phone.includes("418 669-5155"));
+ assert.ok(powerCandidates("Alma")[0].phone.includes("418 669-5060"));
 });

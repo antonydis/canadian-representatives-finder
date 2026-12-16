@@ -6,7 +6,7 @@
 /* Guided steps, mirroring the civic journey without showing a long form at once. */
 [hidden]{display:none!important}
 .hero{padding:26px 30px;margin-bottom:21px}.hero h1{font-size:clamp(1.8rem,4.5vw,2.6rem);margin-bottom:8px}.hero p{margin:0}
-.progress-nav{margin:0 0 15px}.progress-nav ol{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0;margin:0;gap:7px}.progress-nav li{min-width:0}
+.progress-nav{margin:0 0 15px}.progress-nav ol{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0;margin:0;gap:7px}.progress-nav li{min-width:0}
 .progress-nav button{display:flex;gap:7px;align-items:center;justify-content:center;width:100%;padding:8px 5px;font-size:.84rem;border:0;background:transparent;border-bottom:3px solid transparent;border-radius:4px;color:var(--muted);font-weight:650;line-height:1.15}
 .progress-nav button span{display:grid;place-items:center;flex:none;background:#e3e8ef;border-radius:50%;width:26px;height:26px;color:var(--navy)}
 .progress-nav button.active{border-bottom-color:var(--navy);color:var(--navy);background:white}.progress-nav button.active span{background:var(--navy);color:white}.progress-nav button.visited span{background:#d9ede3;color:#166148}
@@ -32,3 +32,5 @@
 @media(max-width:650px){.autocomplete-panel{width:100%;max-width:100%}.place-result{min-height:44px}}
 
 .brand{position:relative;padding-bottom:7px}.brand::after{content:"";position:absolute;left:0;bottom:0;width:74px;height:4px;background:#cc0000;border-radius:2px}
+
+.manual-list section{padding:12px 0;border-top:1px solid var(--line)}.manual-list h3{font-size:1rem;margin:0 0 5px;color:var(--navy)}.manual-list p{margin:0;color:var(--muted);font-size:.93rem}.manual-list fieldset{margin-top:12px}.manual-list .source{margin-top:8px;font-size:.83rem}

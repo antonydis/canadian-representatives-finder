@@ -1,4 +1,5 @@
 import {placesConfigured} from "./preparation-places.js";
+import {powerCandidates} from "./preparation-power.js";
 /** Quebec disruption planning. Only the postal code and public directory hints leave this endpoint. */
 const HEALTH_SOURCE="https://www.statcan.gc.ca/en/lode/databases/odhf";
 const POLICE_SOURCE="https://open.canada.ca/data/en/dataset/87bc7be0-a935-454f-a3db-9dae8a8354ba";
@@ -154,6 +155,7 @@ export async function preparationServices(request,env,directory,fetcher=fetch){
  const candidates=localCandidates(postal,directory,location,policePoints);
  const location_status=location?"postal_centroid":"postal_sector";
  const places_enabled=placesConfigured(env),city=location?.city||"";
+ candidates.power=powerCandidates(city);
  const publicServices=localRadio(postal,location);
  const fallback=()=>respond({services:publicServices,candidates,location_status,places_enabled,city,search_status:"lookup_unavailable"});
  if(data.local_only)return respond({services:publicServices,candidates,location_status,places_enabled,city,search_status:"local_only"});
@@ -161,7 +163,7 @@ export async function preparationServices(request,env,directory,fetcher=fetch){
  try{
   const limits=await Promise.all([env.PREP_USER_LIMIT.limit({key:request.headers.get("CF-Connecting-IP")||"unknown"}),env.PREP_GLOBAL_LIMIT.limit({key:"preparation_search"})]);
   if(limits.some(x=>!x.success))return fallback();
-  const publicHints=Object.fromEntries(Object.entries(candidates).map(([k,v])=>[k,v.map(r=>({name:r.name,postal_code:r.postal_code,source_type:r.source_type,distance_km:r.distance_km}))]));
+  const publicHints=Object.fromEntries(Object.entries(candidates).filter(([k])=>k!=="power").map(([k,v])=>[k,v.map(r=>({name:r.name,postal_code:r.postal_code,source_type:r.source_type,distance_km:r.distance_km}))]));
   const model=env.OPENAI_SEARCH_MODEL||"gpt-6-luna";
   const payload={model,instructions:PROMPT,input:"Code postal québécois : "+postal.slice(0,3)+" "+postal.slice(3)+"\nPistes des répertoires publics : "+JSON.stringify(publicHints),store:false,tools:[{type:"web_search"}],tool_choice:"required",include:["web_search_call.action.sources"],text:{format:SEARCH_FORMAT},max_tool_calls:3,max_output_tokens:3500};
   if(model.startsWith("gpt-6-luna"))payload.reasoning={effort:"low"};

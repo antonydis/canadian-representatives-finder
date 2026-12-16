@@ -15,10 +15,9 @@
     {title:"Notre communication",hint:"Convenez d’un moyen alternatif et d’heures de contact. Choisissez un mot de sécurité familial à garder séparément.",rows:[
       ["communication","Canaux et horaires","Moyen principal","Moyen alternatif","Heures convenues"]]},
     {title:"Finances et fournisseurs",hint:"Notez les numéros officiels, sans inscrire de numéro de compte ni de NIP.",rows:[
-      ["bank1","Institution financière","Nom","Téléphone"],["bank2","Institution de rechange","Nom","Téléphone"],["power","Électricité (si autre qu’Hydro-Québec)","Nom","Téléphone"],["internet","Internet / téléphonie","Nom","Téléphone"],["insurance","Assurances","Nom","Téléphone"]]},
-    {title:"Besoins médicaux et documents",hint:"Prévoyez avec votre professionnel de santé une solution si un appareil ou un service devient indisponible.",rows:[
-      ["medical","Besoins particuliers","Médicaments / dose / consignes"],["care","Personne-ressource","Nom","Téléphone"],
-      ["paper","Documents essentiels","Emplacement des copies papier"],["offline","Sauvegardes hors ligne","Emplacement des copies numériques"]]}
+      ["bank1","Institution financière","Nom","Téléphone"],["bank2","Institution de rechange","Nom","Téléphone"],["power","Électricité (pannes)","Nom","Téléphone"],["internet","Internet / téléphonie","Nom","Téléphone"],["insurance","Assurances","Nom","Téléphone"]]},
+    {title:"Besoins médicaux",hint:"Prévoyez avec votre professionnel de santé une solution si un appareil ou un service devient indisponible.",rows:[
+      ["medical","Besoins particuliers","Médicaments / dose / consignes"],["care","Personne-ressource","Nom","Téléphone"]]}
   ];
   const numbers = [
     ["911","Danger immédiat, incendie, urgence médicale","quebec.ca"],
@@ -26,7 +25,6 @@
     ["811, option 2","Soutien psychosocial (Info-Social)","quebec.ca/sante"],
     ["511","Conditions routières","quebec511.info"],
     ["311 (si offert)","Services municipaux non urgents","Site de votre municipalité"],
-    ["1 800 790-2424","Panne Hydro-Québec : signaler ou vérifier","pannes.hydroquebec.com"],
     ["1 888 495-8501","Fraude : Centre antifraude du Canada ; avisez votre banque","antifraudcentre-centreantifraude.ca"],
     ["1 833 292-3788","Cyberincident : Centre canadien pour la cybersécurité","cyber.gc.ca"]
   ];
@@ -34,7 +32,7 @@
   const inputMap=new Map(), sourceMap=new Map(),selectMap=new Map(),origins=new Map(),optionsMap=new Map();
   const publicDirectory=window.PreparationDirectory||{};
   const rowMap=new Map(groups.flatMap(g=>g.rows.map(r=>[r[0],r])));
-  const onlineGroups=new Set([0,2]);
+  const onlineGroups=new Set([0,2,4]);
   let searchPostal="",searchCity="";
   let placesAvailable=false,onlinePlaces=true;
   const autocompleteClosers=[];
@@ -67,7 +65,7 @@
   const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;};
   const byId=id=>document.getElementById(id);
   let currentStep=0, maxStep=0, locationLabel="Non renseignée";
-  const steps=["lookup-title","services-title","contacts-title","download-title"];
+  const steps=["lookup-title","services-title","contacts-title","manual-title","download-title"];
   function showStep(n,focus=true){
     dismissSuggestions();
     currentStep=n;maxStep=Math.max(maxStep,n);
@@ -77,7 +75,8 @@
       btn.className=i===n?"active":i<maxStep?"visited":"";
       if(i===n)btn.setAttribute("aria-current","step");else btn.removeAttribute("aria-current");
     }
-    if(n===3){
+    if(n===4){
+      renderNumbers();
       const count=[...inputMap.values()].filter(input=>input.value.trim()).length;
       byId("review-summary").textContent=count?"Votre plan contient les renseignements saisis. Les autres espaces sont prêts à être complétés.":"Votre fiche est prête; vous pouvez écrire les renseignements après impression.";
     }
@@ -206,10 +205,11 @@
     if(!onlineGroups.has(i))continue;
     const section=el("div","","group");
     for(const [id,title,...labels] of g.rows){
+      if(i===4&&id!=="power")continue;
       const f=el("fieldset"); f.append(el("legend",title));const fields=el("div","","fields");
-      if(["hospital","clsc","police"].includes(id)){
+      if(["hospital","clsc","police","power"].includes(id)){
         const choice=el("div","","suggestion-choice");choice.hidden=true;
-        const label=el("label","Changer de lieu");label.htmlFor=id+"-choices";
+        const label=el("label",id==="power"?"Changer de fournisseur":"Changer de lieu");label.htmlFor=id+"-choices";
         const select=el("select");select.id=id+"-choices";choice.append(label,select);
         selectMap.set(id,{choice,select});
         select.addEventListener("change",()=>{
@@ -232,11 +232,24 @@
       });
       const source=el("p","","source");sourceMap.set(id,source);f.append(fields,source);section.append(f);
     }
-    byId("group-"+i).append(section);
+    byId(i===4?"power-fields":"group-"+i).append(section);
   }
-  for(const [number,reason,site] of numbers){
-    const r=el("div","","number"),left=el("div"),right=el("div");
-    left.append(el("strong",number));right.append(el("div",reason),el("span",site));r.append(left,right);byId("numbers").append(r);
+  function usefulNumbers(){
+    const name=inputMap.get("power-0")?.value.trim(),phone=inputMap.get("power-1")?.value.trim();
+    const powerSource=origins.get("power");
+    let site="Vérifiez votre facture";
+    if(powerSource?.source&&!powerSource.edited){try{site=new URL(powerSource.source).hostname;}catch{}}
+    // The electricity contact follows the chosen supplier. A general Hydro-Québec
+    // number is shown only as a clearly identified fallback for its own customers.
+    const row=name&&phone?[phone,"Panne d’électricité : "+name,site]:["1 800 790-2424","Panne Hydro-Québec (pour ses clients)","pannes.hydroquebec.com"];
+    return [...numbers.slice(0,5),row,...numbers.slice(5)];
+  }
+  function renderNumbers(){
+    const box=byId("numbers");box.replaceChildren();
+    for(const [number,reason,site] of usefulNumbers()){
+      const r=el("div","","number"),left=el("div"),right=el("div");
+      left.append(el("strong",number));right.append(el("div",reason),el("span",site));r.append(left,right);box.append(r);
+    }
   }
   const form=byId("lookup"),status=byId("lookup-status"),searchButton=byId("lookup-button");
   function fillChoices(kind,items,ai){
@@ -249,7 +262,7 @@
     }
     optionsMap.set(kind,choices);
     entry.select.replaceChildren();
-    const manual=el("option","Autre lieu (saisie manuelle)");manual.value="";entry.select.append(manual);
+    const manual=el("option",kind==="power"?"Autre fournisseur (saisie manuelle)":"Autre lieu (saisie manuelle)");manual.value="";entry.select.append(manual);
     choices.forEach(({item,historical},i)=>{
       let suffix=typeof item.distance_km==="number"?" ("+item.distance_km.toLocaleString("fr-CA")+" km)":historical?"":" (autre suggestion)";
       const option=el("option",item.name+suffix);option.value=String(i);entry.select.append(option);
@@ -299,7 +312,7 @@
   }
   function download(){
     try{
-      const bytes=P.build(documentData(),numbers);
+      const bytes=P.build(documentData(),usefulNumbers());
       const url=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));
       const a=el("a");a.href=url;a.download="infocivic-plan-urgence.pdf";document.body.append(a);a.click();a.remove();
       setTimeout(()=>URL.revokeObjectURL(url),30000);

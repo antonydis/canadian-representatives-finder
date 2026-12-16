@@ -1,4 +1,4 @@
-# InfoCivic - Crises numériques v1.4
+# InfoCivic - Crises numériques v1.5
 
 Routes: /preparation and /preparation/numerique. French, Quebec only. No articles yet.
 
@@ -50,7 +50,7 @@ The Quebec police directory adds 268 public directory records; see data/public-s
    cannot guarantee the facts, service status, or jurisdiction. Every suggestion must be reviewed.
 3. If lookup fails or lacks evidence, show historical data and preserve manual completion.
    Do not save AI outputs automatically to the permanent directory.
-4. Four optional steps: location, public services, meeting places, and download. Contacts, financial information, medical needs and document locations are not collected in the website form and remain blank in the PDF.
+4. Five optional steps: location, public services, meeting places, offline completion guide, and download. Contacts, personal financial information and medical needs are not collected in the website form and remain blank in the PDF. Page one contains the sections to complete by hand; page two contains public service contacts and useful numbers. The electricity provider is suggested from a curated directory using the municipality returned by postal lookup; the nine municipal networks and cooperative are included. The provider and outage number are editable and the utility coverage must be checked against the user’s bill. The useful-number list reflects the selected provider.
    Data fields are editable; previous/next navigation preserves in-memory entries. One branded Letter PDF is suitable for two-sided printing and offline use; long content can create more pages.
    No separate mobile file. PDF supports French WinAnsi characters; unsupported characters
    are replaced. Do not enter account numbers, passwords or recovery codes.
@@ -92,7 +92,7 @@ The availability flag is returned after postal lookup when the key and both rate
 limit bindings are present. Public-place name and address fields use a shared
 inline dropdown; local results are immediate and Geoapify results follow after
 750 ms. Online autocomplete is enabled by default when configured, with a compact
-synchronized manual-entry control on both steps. Only the typed public-place query and
+synchronized manual-entry control on both place-entry steps. Only the typed public-place query and
 optional municipality reach Geoapify. Turning it off cancels pending requests. A selected public place ID can retrieve the
 published phone number, when present. No confidential plan fields are accepted.
 The search is debounced, rate-limited (12 per IP/minute, 40 per Cloudflare location),

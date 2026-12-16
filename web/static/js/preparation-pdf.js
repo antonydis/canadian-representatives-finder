@@ -30,16 +30,17 @@
     const rect=(cmd,x,y,w,h,fill,stroke)=>cmd.push((fill?fill+" rg ":"")+(stroke?stroke+" RG 0.7 w ":"")+fmt(x)+" "+fmt(H-y-h)+" "+fmt(w)+" "+fmt(h)+" re "+(fill&&stroke?"B":fill?"f":"S"));
     const line=(cmd,x,y,w,color=rule,weight=.55)=>cmd.push(color+" RG "+weight+" w "+fmt(x)+" "+fmt(H-y)+" m "+fmt(x+w)+" "+fmt(H-y)+" l S");
     const lines=(cmd,x,y,items,size,leading,bold=false,color=ink)=>{for(const s of items){text(cmd,x,y,s,size,bold,color);y+=leading;}return y;};
-    function heading(title,hint){
-      const titleLines=wrap(title,cw-20,12,true),hintLines=wrap(hint,cw-2,9.3);
+    function heading(title,hint,w=cw){
+      const titleLines=wrap(title,w-20,12,true),hintLines=wrap(hint,w-2,9.3);
       const barH=14*titleLines.length+9, height=barH+5+hintLines.length*11.3+5;
       return {height,draw(cmd,x,y){
-        rect(cmd,x,y,cw,barH,pale);rect(cmd,x,y,3,barH,navy);
+        rect(cmd,x,y,w,barH,pale);rect(cmd,x,y,3,barH,navy);
         lines(cmd,x+10,y+15,titleLines,12,14,true,navy);
         if(hintLines.length)lines(cmd,x+1,y+barH+13,hintLines,9.3,11.3,false,muted);
       }};
     }
-    function rowBlock(row){
+    function rowBlock(row,compact=false){
+      const blankHeight=compact?16:19;
       const titleLines=wrap(row.title,cw,10.3,true),layout=[];
       let h=titleLines.length*12+4;
       for(const field of row.fields){
@@ -49,13 +50,13 @@
           const parts=wrap(label+" "+value,cw,10);
           layout.push({parts});h+=parts.length*12.5;
         }else{
-          const multiple=/Médicaments|Emplacement des copies/.test(field.label);
+          const multiple=/Médicaments/.test(field.label);
           const labelW=width(label,9.7);
           if(multiple||labelW>cw*.58){
             const parts=wrap(label,cw,9.7);
-            const count=/Médicaments/.test(field.label)?3:2;
-            layout.push({parts,blankLines:count});h+=parts.length*12+count*16;
-          }else{layout.push({label,labelW});h+=18;}
+            const count=4;
+            layout.push({parts,blankLines:count});h+=parts.length*12+count*19;
+          }else{layout.push({label,labelW});h+=blankHeight;}
         }
       }
       const source=row.source?wrap("Source : "+row.source,cw,7.8):[];
@@ -66,55 +67,36 @@
           if(item.label){
             text(cmd,x,cursor,item.label,9.7,false,muted);
             line(cmd,x+item.labelW+5,cursor+4,cw-item.labelW-5);
-            cursor+=18;
+            cursor+=blankHeight;
           }else{
             cursor=lines(cmd,x,cursor,item.parts,item.blankLines?9.7:10,item.blankLines?12:12.5,false,item.blankLines?muted:ink);
-            for(let j=0;j<(item.blankLines||0);j++){line(cmd,x,cursor+5,cw);cursor+=16;}
+            for(let j=0;j<(item.blankLines||0);j++){line(cmd,x,cursor+5,cw);cursor+=19;}
           }
         }
         if(source.length)lines(cmd,x,cursor,source,7.8,9.2,false,muted);
         line(cmd,x,y+h-3,cw,"0.87 0.89 0.91",.45);
       }};
     }
-    function groupBlocks(group){
-      const header=heading(group.title,group.hint),rows=group.rows.map(rowBlock);
+    function groupBlocks(group,compact=false){
+      const header=heading(group.title,group.hint),rows=group.rows.map(row=>rowBlock(row,compact));
       // Keep the section title and its first item together at a page break.
       const first=rows.shift();
       return first?[{height:header.height+first.height,draw(cmd,x,y){header.draw(cmd,x,y);first.draw(cmd,x,y+header.height);}},...rows]:[header];
     }
     function numberBlocks(){
-      const h=heading("Numéros utiles au Québec","Gardez ces numéros à portée de main.");
+      const w=W-2*margin, labelW=143, reasonW=245, siteW=w-labelW-reasonW-12;
+      const h=heading("Quel numéro appeler ?","",w);
       const cells=numbers.map(([n,why,site])=>{
-        const labelW=84,reason=wrap(why,cw-labelW-5,9.5),url=wrap(site,cw-labelW-5,7.9);
-        const height=Math.max(26,reason.length*11+url.length*9+7);
+        const label=wrap(n,labelW-8,10.7,true),reason=wrap(why,reasonW-8,10.2),url=wrap(site,siteW,8.7);
+        const height=Math.max(28,label.length*13+7,reason.length*12.5+7,url.length*11+7);
         return {height,draw(cmd,x,y){
-          text(cmd,x,y+11,n,10.3,true,n==="911"?red:navy);
-          let yy=lines(cmd,x+labelW,y+10.5,reason,9.5,11);
-          lines(cmd,x+labelW,yy,url,7.9,9,false,muted);
-          line(cmd,x,y+height-2,cw,"0.87 0.89 0.91",.45);
+          lines(cmd,x+1,y+12,label,10.7,13,true,n==="911"?red:navy);
+          lines(cmd,x+labelW,y+12,reason,10.2,12.5);
+          lines(cmd,x+labelW+reasonW,y+12,url,8.7,11,false,muted);
+          line(cmd,x,y+height-2,w,"0.87 0.89 0.91",.45);
         }};
       });
       return [h,...cells];
-    }
-    function checklist(){
-      const header=heading("Mes réflexes en cas de crise","Cochez les gestes de préparation déjà effectués.");
-      const items=[
-        ["Avant","J’ai testé mes cartes, documents et accès hors ligne."],
-        ["Avant","J’ai préparé une radio à piles, des batteries chargées, de l’argent comptant et des clés physiques."],
-        ["Avant","J’ai convenu d’un mot de sécurité avec mes proches. Je le conserve séparément."],
-        ["Pendant","Je vérifie les messages auprès de sources officielles. Je garde les protections de mes appareils activées."],
-        ["Pendant","Si un paiement est incertain, je note sa référence et je vérifie auprès de ma banque avant de le répéter."],
-        ["Après","Je vérifie mes comptes et mes mises à jour une fois le rétablissement confirmé."]
-      ];
-      return [header,...items.map(([stage,tip],i)=>{
-        const parts=wrap(stage+" : "+tip,cw-18,9.5);
-        const height=parts.length*11.5+8;
-        return {height,draw(cmd,x,y){
-          if(i<3)rect(cmd,x+1,y+2,9,9,null,navy);
-          else rect(cmd,x+3,y+5,4,4,navy);
-          lines(cmd,x+17,y+10,parts,9.5,11.5);
-        }};
-      })];
     }
     function paginate(blocks,x){
       const output=[[]];let y=top;
@@ -128,32 +110,41 @@
       const a=paginate(left,margin),b=paginate(right,margin+cw+gap);
       for(let i=0;i<Math.max(a.length,b.length);i++)pages.push({content:[...(a[i]||[]),...(b[i]||[])],subtitle:subtitle+(i?" (suite)":"")});
     }
-    const sections=groups.map(groupBlocks);
+    const sections=groups.map(g=>groupBlocks(g));
     const height=blocks=>blocks.reduce((sum,b)=>sum+b.height,0);
-    const capacity=bottom-top,serviceBlocks=sections[0],meetingBlocks=sections[2];
-    let pageOneRight=[...serviceBlocks,...meetingBlocks],pageTwoLeft=[...sections[3],...sections[5]];
-    // For longer addresses, move the entire meeting section to the second side if possible.
-    // This preserves the two-sided format without reducing text size or clipping.
-    let moveMeetings=false,continueMeetings=false;
-    if(height(pageOneRight)>capacity){
-      if(height([...meetingBlocks,...pageTwoLeft])<=capacity){
-        moveMeetings=true;pageOneRight=serviceBlocks;pageTwoLeft=[...meetingBlocks,...pageTwoLeft];
-      }else if(meetingBlocks.length>1){
-        const continuation=heading("Nos lieux de rassemblement (suite)","");
-        const rest=meetingBlocks.slice(1);
-        if(height([...serviceBlocks,meetingBlocks[0]])<=capacity&&height([continuation,...rest,...pageTwoLeft])<=capacity){
-          continueMeetings=true;pageOneRight=[...serviceBlocks,meetingBlocks[0]];pageTwoLeft=[continuation,...rest,...pageTwoLeft];
-        }
+    const capacity=bottom-top;
+    // The first side is the personal plan, grouped in the order presented on the website.
+    let manualLeft=[...sections[1],...sections[2],...sections[3]],manualRight=[...sections[4],...sections[5]];
+    if(height(manualLeft)>capacity)manualLeft=[1,2,3].flatMap(i=>groupBlocks(groups[i],true));
+    if(height(manualRight)>capacity)manualRight=[4,5].flatMap(i=>groupBlocks(groups[i],true));
+    compose(manualLeft,manualRight,"Mes renseignements à compléter");
+    // The second side starts with the localized services. The useful numbers are always last.
+    const serviceGroup=groups[0],headline=heading(serviceGroup.title,serviceGroup.hint,W-2*margin);
+    const rows=serviceGroup.rows.map(row=>rowBlock(row));
+    let split=3;
+    // Keep the original service order while balancing the two columns for longer fields.
+    for(let i=1;i<rows.length;i++){
+      if(Math.max(height(rows.slice(0,i)),height(rows.slice(i)))<Math.max(height(rows.slice(0,split)),height(rows.slice(split))))split=i;
+    }
+    const content=[];headline.draw(content,margin,top);
+    const serviceTop=top+headline.height;
+    function drawRows(blocks,x,y,cmd){for(const block of blocks){block.draw(cmd,x,y);y+=block.height;}return y;}
+    const left=rows.slice(0,split),right=rows.slice(split),serviceEnd=serviceTop+Math.max(height(left),height(right));
+    const num=numberBlocks();
+    if(serviceEnd<=bottom){
+      drawRows(left,margin,serviceTop,content);drawRows(right,margin+cw+gap,serviceTop,content);
+      if(serviceEnd+12+height(num)<=bottom){
+        drawRows(num,margin,serviceEnd+12,content);
+        pages.push({content,subtitle:"Services essentiels et numéros utiles"});
+      }else{
+        pages.push({content,subtitle:"Services essentiels"});
+        for(const commands of paginate(num,margin))pages.push({content:commands,subtitle:"Numéros utiles"});
       }
+    }else{
+      // Unusually long entries are never clipped; use continuation pages before the numbers.
+      compose(sections[0],[],"Services essentiels");
+      for(const commands of paginate(num,margin))pages.push({content:commands,subtitle:"Numéros utiles"});
     }
-    const space=capacity-height(pageTwoLeft);
-    if(space>=96){
-      const header=heading("Notes utiles","");
-      const count=Math.min(6,Math.floor((space-header.height-5)/18));
-      pageTwoLeft.push(header,{height:count*18,draw(cmd,x,y){for(let i=0;i<count;i++)line(cmd,x,y+15+i*18,cw);}});
-    }
-    compose([...numberBlocks(),...sections[1]],pageOneRight,moveMeetings?"Services essentiels et proches":"Services essentiels, proches et lieux de rassemblement");
-    compose(pageTwoLeft,[...sections[4],...checklist()],moveMeetings||continueMeetings?"Lieux de rassemblement, communication et besoins essentiels":"Communication, besoins essentiels et réflexes");
     const date=new Date().toISOString().slice(0,10);
     const objects=["<< /Type /Catalog /Pages 2 0 R >>","", "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>","<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"];
     const refs=[];

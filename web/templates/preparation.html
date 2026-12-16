@@ -16,14 +16,15 @@
 <nav class="crumb" aria-label="Fil d'Ariane"><a href="/">Accueil</a> / Préparation aux urgences</nav>
 <section class="hero">
 <div><h1>Crises numériques</h1><p>Créez votre plan en cas de cyberattaque ou d’interruption des services essentiels, à garder sur votre téléphone et à imprimer.</p></div>
-<aside><strong>Gratuit. Sans inscription.</strong><p>4 étapes à votre rythme. Tous les champs sont facultatifs.</p></aside>
+<aside><strong>Gratuit. Sans inscription.</strong><p>5 étapes à votre rythme. Tous les champs sont facultatifs.</p></aside>
 </section>
 <nav class="progress-nav" aria-label="Étapes de préparation">
   <ol id="progress">
     <li><button id="progress-0" type="button" aria-current="step"><span>1</span>Localisation</button></li>
     <li><button id="progress-1" type="button"><span>2</span>Services</button></li>
     <li><button id="progress-2" type="button"><span>3</span>Rassemblement</button></li>
-    <li><button id="progress-3" type="button"><span>4</span>Télécharger</button></li>
+    <li><button id="progress-3" type="button"><span>4</span>À compléter</button></li>
+    <li><button id="progress-4" type="button"><span>5</span>Télécharger</button></li>
   </ol>
 </nav>
 <div id="editor">
@@ -42,7 +43,7 @@
 <p id="service-status" class="hint" role="status"></p>
 <div class="places-control" id="places-control-1" hidden><button id="places-enabled-1" class="text-button" type="button">Saisie manuelle</button><span aria-hidden="true"> · </span><a href="/privacy?lang=fr#preparation-privacy" target="_blank" rel="noopener">Confidentialité</a></div>
 <div id="group-0"></div>
-<section class="numbers-details" aria-labelledby="numbers-title"><h3 id="numbers-title">Numéros utiles au Québec</h3><p class="hint">Ces numéros seront déjà inscrits dans votre plan. Vous n’avez rien à noter maintenant.</p><div id="numbers"></div></section>
+
 <div class="step-actions"><button id="back-1" type="button">Précédent</button><button id="next-1" class="primary" type="button">Continuer</button></div>
 </section>
 <section id="step-2" class="card step" hidden aria-labelledby="contacts-title">
@@ -52,14 +53,27 @@
 <div id="group-2"></div>
 <div class="step-actions"><button id="back-2" type="button">Précédent</button><button id="next-2" class="primary" type="button">Continuer</button></div>
 </section>
-<section id="step-3" class="card step download" hidden aria-labelledby="download-title">
-<h2 id="download-title" tabindex="-1">4. Télécharger mon plan</h2>
+<section id="step-3" class="card step" hidden aria-labelledby="manual-title">
+<h2 id="manual-title" tabindex="-1">4. À compléter sur mon plan</h2>
+<p>Ces renseignements personnels sont à inscrire dans votre PDF après le téléchargement ou sur papier.</p>
+<div class="manual-list">
+  <section><h3>Mes proches</h3><p>Nom et téléphone de trois proches, ainsi qu’un contact hors de votre région avec sa ville.</p></section>
+  <section><h3>Nos lieux de rassemblement</h3><p>Complétez les deux noms et adresses si vous ne les avez pas déjà inscrits.</p></section>
+  <section><h3>Notre communication</h3><p>Moyen de communication principal, solution de rechange et heures convenues.</p></section>
+  <section><h3>Finances et fournisseurs</h3><p>Nom et téléphone de vos institutions financières, fournisseur Internet et assurances. Vérifiez le fournisseur d’électricité proposé sur votre facture.</p><div id="power-fields"></div></section>
+  <section><h3>Besoins médicaux</h3><p>Médicaments, doses, consignes particulières et nom et téléphone d’une personne-ressource.</p></section>
+</div>
+<div class="step-actions"><button id="back-3" type="button">Précédent</button><button id="next-3" class="primary" type="button">Continuer</button></div>
+</section>
+<section id="step-4" class="card step download" hidden aria-labelledby="download-title">
+<h2 id="download-title" tabindex="-1">5. Télécharger mon plan</h2>
 <p id="review-summary"></p>
-<p>Les espaces pour vos contacts, vos finances, vos besoins médicaux et vos documents sont laissés vides. Complétez-les sur papier ou dans votre application PDF, sans les saisir sur le site.</p>
+<p>Les renseignements personnels restent à compléter à la main dans votre plan.</p>
 <div class="buttons"><button class="primary" type="button" id="print">Télécharger mon plan (PDF)</button></div>
 <p role="status" id="download-status"></p>
 <p class="hint">Gardez votre PDF sur votre téléphone, vérifiez son ouverture en mode avion et imprimez une copie. Protégez vos renseignements médicaux et familiaux.</p>
-<div class="step-actions"><button id="back-3" type="button">Précédent</button><button id="review-services" type="button">Revoir les services</button></div>
+<section class="numbers-details" aria-labelledby="numbers-title"><h3 id="numbers-title">Quel numéro appeler ?</h3><p class="hint">Ces numéros seront déjà inscrits dans votre plan. Vous n’avez rien à noter maintenant.</p><div id="numbers"></div></section>
+<div class="step-actions"><button id="back-4" type="button">Précédent</button><button id="review-services" type="button">Revoir les services</button></div>
 </section>
 </div>
 <section class="sources"><h2>Sources et conseils</h2><p>Initiative indépendante | <a href="https://www.cyber.gc.ca/en/guidance/preparing-digital-disruption-itsap10009" rel="noreferrer">Centre canadien pour la cybersécurité (ITSAP.10.009)</a> | <a href="/privacy?lang=fr#preparation-privacy">Confidentialité</a>. Vérifiez les données avant utilisation.</p></section>
