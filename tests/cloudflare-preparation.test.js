@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import directory from "../src-worker/preparation.generated.json" with {type:"json"};
-import {localCandidates,parseResponse,preparationServices} from "../src-worker/preparation.js";
+import {localCandidates,geocodePostal,distance,parseResponse,preparationServices} from "../src-worker/preparation.js";
 import worker from "../src-worker/index.js";
 const postal="H7N1A1";
 const request=(body)=>new Request("https://infocivic.ca/api/preparation/services",{method:"POST",headers:{"content-type":"application/json","CF-Connecting-IP":"192.0.2.1"},body:JSON.stringify(body)});
@@ -63,4 +63,31 @@ test("structured result accepts only exact returned web source metadata, never a
  assert.equal(parseResponse(res).hospital.verification,"review_required");
  res.output[0].action.sources=[];
  assert.deepEqual(parseResponse(res),{});
+});
+
+test("full postal centroid ranks nearby facilities by Haversine distance even across postal sectors",async()=>{
+ const fake=async(url)=>{assert.match(url,/postcodes\/H7N1A1\//);return Response.json({code:"H7N1A1",province:"QC",city:"Laval",centroid:{type:"Point",coordinates:[-73.7,45.5]}})};
+ const loc=await geocodePostal(postal,fake);assert.deepEqual(loc,{center:[45.5,-73.7],city:"Laval"});
+ const h=(name,lat,pc)=>({name,latitude:lat,longitude:-73.7,city:"Laval",postal_code:pc,source_type:"Hôpitaux"});
+ const hospital=[h("Hôpital secteur",45.65,postal),h("Hôpital proche",45.51,"H7M1A1"),h("Hôpital deuxième",45.52,"H7L1A1"),h("Centre temporaire Days Inn",45.501,postal)];
+ const police=[{name:"Poste de quartier A",city:"Laval",postal_code:"H7N1A2"},{name:"Poste de quartier B",city:"Laval",postal_code:"H7L1A2"}];
+ const sample={hospital,clsc:[],police};
+ const ranked=localCandidates(postal,sample,loc,new Map([["H7L1A2",[45.51,-73.7]]]));
+ assert.deepEqual(ranked.hospital.map(x=>x.name),["Hôpital proche","Hôpital deuxième"]);
+ assert.equal(ranked.hospital[0].distance_km,1.1);
+ assert.equal(ranked.police[0].name,"Poste de quartier B");assert.equal(ranked.police[1].distance_km,null);
+ assert.ok(Math.abs(distance([45.5,-73.7],[45.51,-73.7])-1.112)<0.01);
+ assert.deepEqual(localCandidates(postal,sample).hospital.map(x=>[x.name,x.distance_km]),[["Hôpital secteur",null]]);
+ assert.equal(await geocodePostal(postal,async()=>Response.json({code:"H7N1A2",province:"QC",centroid:{type:"Point",coordinates:[-73.7,45.5]}})),null);
+});
+test("optional local lookup geocodes postal code with bounded rate limits and retains manual fallback",async()=>{
+ const rate={limit:async()=>({success:true})};
+ let calls=0;
+ const env={PREP_GEO_USER_LIMIT:rate,PREP_GEO_GLOBAL_LIMIT:rate};
+ const fake=async(url)=>{calls++;assert.match(url,/^https:\/\/represent.opennorth.ca\/postcodes\//);const pc=url.split("/")[4];return Response.json({code:pc,province:"QC",city:"Laval",centroid:{type:"Point",coordinates:[-73.7,45.5]}});};
+ const res=await preparationServices(request({postal_code:postal,local_only:true}),env,directory,fake);
+ const result=await res.json();assert.equal(result.location_status,"postal_centroid");assert.ok(calls>=1&&calls<=5);
+ assert.ok(result.candidates.hospital.length<=2);assert.ok(result.candidates.clsc.every(x=>typeof x.distance_km==="number"));assert.ok(result.candidates.police.length<=2);
+ const limited=await preparationServices(request({postal_code:postal,local_only:true}),{...env,PREP_GEO_USER_LIMIT:{limit:async()=>({success:false})}},directory,()=>{throw Error("no calls");});
+ assert.equal((await limited.json()).location_status,"postal_sector");
 });

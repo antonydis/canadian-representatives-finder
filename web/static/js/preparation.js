@@ -33,93 +33,139 @@
     ["1 833 292-3788","Cyberincident : Centre canadien pour la cybersécurité","cyber.gc.ca"]
   ];
   const fieldKeys = {"Nom":"name","Adresse":"address","Téléphone":"phone","Fréquence":"frequency"};
-  const root = document.getElementById("groups"), inputMap = new Map(), sourceMap = new Map(), origins = new Map();
-  const el = (tag, text, cls) => { const e=document.createElement(tag); if(text)e.textContent=text;if(cls)e.className=cls;return e; };
+  const inputMap=new Map(), sourceMap=new Map(),selectMap=new Map(),origins=new Map(),optionsMap=new Map();
+  const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;};
+  const byId=id=>document.getElementById(id);
+  let currentStep=0, maxStep=0, locationLabel="Non renseignée";
+  const steps=["lookup-title","services-title","contacts-title","needs-title","download-title"];
+  function showStep(n,focus=true){
+    currentStep=n;maxStep=Math.max(maxStep,n);
+    for(let i=0;i<steps.length;i++){
+      byId("step-"+i).hidden=i!==n;
+      const btn=byId("progress-"+i);
+      btn.className=i===n?"active":i<maxStep?"visited":"";
+      if(i===n)btn.setAttribute("aria-current","step");else btn.removeAttribute("aria-current");
+    }
+    if(n===4){
+      const count=[...inputMap.values()].filter(input=>input.value.trim()).length;
+      byId("review-summary").textContent=count?count+" renseignement(s) complété(s). Vous pouvez conserver les champs vides.":"Votre fiche est prête; vous pouvez écrire les renseignements après impression.";
+    }
+    if(focus){byId(steps[n]).focus(); byId("editor").scrollIntoView({block:"start",behavior:"instant"});}
+  }
+  for(let i=0;i<steps.length;i++)byId("progress-"+i).addEventListener("click",()=>showStep(i));
+  for(let i=1;i<5;i++)byId("back-"+i).addEventListener("click",()=>showStep(i-1));
+  for(let i=1;i<4;i++)byId("next-"+i).addEventListener("click",()=>showStep(i+1));
+  byId("skip-location").addEventListener("click",()=>showStep(1));
+  byId("change-location").addEventListener("click",()=>showStep(0));
+  byId("review-services").addEventListener("click",()=>showStep(1));
+  function showSource(id,item,historical=false,edited=false){
+    const box=sourceMap.get(id),anchor=el("a","Consulter la source");
+    const note=edited?"Coordonnées modifiées : à vérifier. ":historical?
+      (id==="hospital"?"Répertoire 2020 — service d’urgence non confirmé. ":id==="police"?"Répertoire — juridiction et téléphone à confirmer. ":"Répertoire 2020 — coordonnées à confirmer. "):
+      "Suggestion IA — vérifiez les renseignements. ";
+    try{const u=new URL(item.source);if(u.protocol!=="https:")throw Error();anchor.href=u.href;anchor.target="_blank";anchor.rel="noopener noreferrer";box.replaceChildren(document.createTextNode(note),anchor);}
+    catch{box.textContent=note;}
+  }
+  function applySuggestion(id,item,historical,explicit=false){
+    const row=groups[0].rows.find(r=>r[0]===id);if(!row)return false;
+    const entries=row.slice(2).map((label,j)=>[id+"-"+j,typeof item[fieldKeys[label]]==="string"?item[fieldKeys[label]]:""]);
+    if(entries.some(([k])=>inputMap.get(k).value.trim())){
+      if(!explicit)return false;
+      if(!window.confirm("Remplacer les renseignements de ce service par ceux de l’établissement sélectionné ?"))return false;
+    }
+    entries.forEach(([key,value])=>{inputMap.get(key).value=value.slice(0,inputMap.get(key).maxLength);});
+    origins.set(id,{entries:entries.map(([k])=>[k,inputMap.get(k).value]),source:item.source,historical,edited:false});
+    showSource(id,item,historical);
+    return true;
+  }
   for(const [i,g] of groups.entries()){
-    const details=el("details"); details.open=i===0; details.append(el("summary",g.title),el("p",g.hint,"hint"));
+    const section=el("div","","group");
+    if(i!==0)section.append(el("h3",g.title,"group-title"));
+    section.append(el("p",g.hint,"hint"));
     for(const [id,title,...labels] of g.rows){
-      const f=el("fieldset"); f.append(el("legend",title)); const fields=el("div","","fields");
+      const f=el("fieldset"); f.append(el("legend",title));const fields=el("div","","fields");
+      if(["hospital","clsc","police"].includes(id)){
+        const choice=el("div","","suggestion-choice");choice.hidden=true;
+        const label=el("label","Établissement proposé");label.htmlFor=id+"-choices";
+        const select=el("select");select.id=id+"-choices";choice.append(label,select);
+        const note=el("p","","hint");choice.append(note);
+        selectMap.set(id,{choice,select,note});
+        select.addEventListener("change",()=>{
+          const option=optionsMap.get(id)?.[Number(select.value)];
+          if(select.value===""||!option)return;
+          if(!applySuggestion(id,option.item,option.historical,true))select.value="";
+        });
+        f.append(choice);
+      }
       labels.forEach((label,j)=>{
         const wrap=el("div","","field"), l=el("label",label), input=el("input");
-        input.id=id+"-"+j; l.htmlFor=input.id; input.maxLength=label==="Adresse"||id==="medical"?150:100; input.autocomplete="off";
-        input.type=label==="Téléphone"?"tel":"text"; inputMap.set(id+"-"+j,input);
-        input.addEventListener("input",()=>{ if(origins.has(id)){ origins.delete(id); sourceMap.get(id).textContent="Coordonnées modifiées : à vérifier."; } });
-        wrap.append(l,input); fields.append(wrap);
+        input.id=id+"-"+j;l.htmlFor=input.id;input.maxLength=label==="Adresse"||id==="medical"?150:100;input.autocomplete="off";
+        input.type=label==="Téléphone"?"tel":"text";inputMap.set(id+"-"+j,input);
+        input.addEventListener("input",()=>{
+          if(selectMap.has(id))selectMap.get(id).select.value="";
+          if(origins.has(id)){const origin=origins.get(id);origin.edited=true;showSource(id,origin,origin.historical,true);}
+        });
+        wrap.append(l,input);fields.append(wrap);
       });
-      const source=el("p","","source"); sourceMap.set(id,source); f.append(fields,source);details.append(f);
-    } root.append(details);
+      const source=el("p","","source");sourceMap.set(id,source);f.append(fields,source);section.append(f);
+    }
+    byId("group-"+i).append(section);
   }
   for(const [number,reason,site] of numbers){
-    const r=el("div","","number"), left=el("div"), right=el("div");
-    left.append(el("strong",number)); right.append(el("div",reason),el("span",site));r.append(left,right);document.getElementById("numbers").append(r);
+    const r=el("div","","number"),left=el("div"),right=el("div");
+    left.append(el("strong",number));right.append(el("div",reason),el("span",site));r.append(left,right);byId("numbers").append(r);
   }
-  const form=document.getElementById("lookup"), status=document.getElementById("lookup-status");
+  const form=byId("lookup"),status=byId("lookup-status"),searchButton=byId("lookup-button");
+  function fillChoices(kind,items,ai){
+    const entry=selectMap.get(kind);if(!entry)return;
+    const choices=(items||[]).slice(0,2).map(item=>({item,historical:true}));
+    if(ai&&!choices.some(c=>c.item.name===ai.name&&c.item.address===ai.address&&c.item.phone===ai.phone))choices.push({item:ai,historical:false});
+    optionsMap.set(kind,choices);
+    entry.select.replaceChildren();
+    const manual=el("option","Sélectionner ou saisir à la main");manual.value="";entry.select.append(manual);
+    choices.forEach(({item,historical},i)=>{
+      let suffix=typeof item.distance_km==="number"?" — "+item.distance_km.toLocaleString("fr-CA")+" km":historical?" — "+item.match:" — suggestion IA";
+      const option=el("option",item.name+suffix);option.value=String(i);entry.select.append(option);
+    });
+    entry.choice.hidden=!choices.length;
+    entry.note.textContent=kind==="hospital"?"Répertoire 2020 : confirmez la présence d’un service d’urgence.":kind==="police"?"Pistes du secteur : distances disponibles selon la géolocalisation des postes. Vérifiez la juridiction et le numéro hors urgence.":"Répertoire 2020 : confirmez les coordonnées.";
+  }
   form.addEventListener("submit",async e=>{
-    e.preventDefault();const postal=document.getElementById("postal").value.toUpperCase().replace(/ /g,"");
+    e.preventDefault();const postal=byId("postal").value.toUpperCase().replace(/ /g,"");
     if(!/^[GHJ][0-9][ABCEGHJKLMNPRSTVWXYZ][0-9][ABCEGHJKLMNPRSTVWXYZ][0-9]$/.test(postal)){
       status.textContent="Entrez un code postal valide du Québec (ex. H7N 1A1).";return;
     }
-    if(origins.size && !window.confirm("Remplacer les anciennes suggestions de recherche ? Vos autres champs seront conservés."))return;
-    const button=form.querySelector("button");button.disabled=true;status.textContent="Recherche des services et de leurs sources…";
+    if(origins.size&&!window.confirm("Actualiser les suggestions de recherche ? Vos champs modifiés ou remplis à la main seront conservés."))return;
+    searchButton.disabled=true;status.textContent="Recherche des services à proximité…";
     try{
-      const response=await fetch("/api/preparation/services",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({postal_code:postal,local_only:document.getElementById("local-only").checked})});
+      const response=await fetch("/api/preparation/services",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({postal_code:postal,local_only:byId("local-only").checked})});
       if(!response.ok)throw new Error("lookup");
-      const data=await response.json(), services=data.services||{};
-      const local=document.getElementById("local-results");local.replaceChildren();
-      const candidates=data.candidates||{};
-      const count=Object.values(candidates).reduce((n,rows)=>n+rows.length,0);
-      if(count){
-        const panel=el("div","","local-result");
-        panel.append(el("h3","Pistes de recherche — répertoires publics"),
-          el("p","Ces données historiques ne confirment ni l’existence actuelle, ni les urgences, ni le territoire desservi. Elles ne remplissent pas automatiquement le plan.","hint"));
-        for(const [kind,section] of [["hospital","Installations hospitalières (urgence non confirmée)"],["clsc","Installations avec mission CLSC"],["police","Police — juridiction et numéro à confirmer"]]){
-          if(!candidates[kind]?.length)continue;
-          panel.append(el("strong",section));
-          const list=el("ul");
-          for(const item of candidates[kind]){
-            const li=el("li",item.name);li.append(el("small",[item.address,item.phone ? "Tél. du répertoire : " + item.phone : "",item.match].filter(Boolean).join(" • ")));list.append(li);
-          }
-          panel.append(list);
-        }
-        const source=el("a","Source : Statistique Canada, ODHF v1.1 (2020)");
-        source.href="https://www.statcan.gc.ca/en/lode/databases/odhf";source.target="_blank";source.rel="noopener noreferrer";
-        panel.append(source);
-        if(candidates.police?.length){
-          const policeSource=el("a","Source : Bottin des services de police du Québec (date des données non confirmée)");
-          policeSource.href="https://open.canada.ca/data/en/dataset/87bc7be0-a935-454f-a3db-9dae8a8354ba";policeSource.target="_blank";policeSource.rel="noopener noreferrer";
-          const line=el("p");line.append(policeSource);panel.append(line);
-        }
-        local.append(panel);
-      }
-      // Clear only unchanged earlier suggestions; never clear manually entered information.
+      const data=await response.json(),services=data.services||{},candidates=data.candidates||{};
+      // Replace only untouched previous suggestions; a manually edited service stays intact.
       for(const [id,previous] of origins){
+        if(previous.edited)continue;
         for(const [key,val] of previous.entries)if(inputMap.get(key).value===val)inputMap.get(key).value="";
-        sourceMap.get(id).textContent="";
+        sourceMap.get(id).textContent="";origins.delete(id);
       }
-      origins.clear();
+      for(const kind of selectMap.keys())fillChoices(kind,candidates[kind],services[kind]);
+      // Health/police entries are chosen by the user so older or farther AI results never silently override proximity.
       let num=0;
-      for(const [id,,...labels] of groups[0].rows){
-        const item=services[id];if(!item)continue;
-        const entries=labels.map((label,j)=>[id+"-"+j,item[fieldKeys[label]]||""]);
-        // Do not mix a manually filled record with a different suggested establishment.
-        if(entries.some(([k])=>inputMap.get(k).value.trim()))continue;
-        entries.forEach(([key,value])=>{inputMap.get(key).value=value.slice(0,inputMap.get(key).maxLength);});
-        origins.set(id,{entries:entries.map(([key])=>[key,inputMap.get(key).value]),source:item.source});
-        const box=sourceMap.get(id), anchor=el("a","Consulter la source");
-        try{const u=new URL(item.source);if(u.protocol!=="https:")throw Error();anchor.href=u.href;anchor.target="_blank";anchor.rel="noopener noreferrer";box.replaceChildren(document.createTextNode("Suggestion IA avec source — vérifiez chaque renseignement. "),anchor);}
-        catch{box.textContent="Suggestion IA avec source — vérifiez chaque renseignement.";}
-        num++;
-      }
-      status.textContent=data.search_status==="local_only"?"Répertoire historique consulté sans IA. Confirmez les renseignements auprès des services officiels.":
-        data.search_status==="lookup_unavailable"?"La recherche web est indisponible. Les pistes historiques sont affichées lorsqu’elles existent. Vous pouvez compléter le plan à la main.":
-        num?num+" suggestion(s) ajoutée(s). Confirmez les services et complétez les champs manquants.":"Aucune nouvelle suggestion citée. Complétez les champs à la main.";
-    }catch{status.textContent="La recherche est indisponible. Vous pouvez toujours remplir et télécharger votre plan manuellement.";}
-    finally{button.disabled=false;}
+      for(const id of ["pharmacy","municipality","radio"]){if(services[id]&&applySuggestion(id,services[id],false))num++;}
+      locationLabel=postal.slice(0,3)+" "+postal.slice(3);
+      byId("location-summary").textContent=locationLabel;
+      const distanceNote=data.location_status==="postal_centroid"?"Distances estimées à vol d’oiseau depuis le centre du code postal.":"Coordonnées du code postal indisponibles : pistes du secteur, sans distance calculée.";
+      const aiNote=data.search_status==="lookup_unavailable"?" Recherche web indisponible; vous pouvez tout compléter à la main.":num?" "+num+" suggestion(s) IA ajoutée(s).":"";
+      byId("service-status").textContent=distanceNote+aiNote;
+      status.textContent="Recherche terminée.";
+      if(currentStep===0)showStep(1);
+    }catch{status.textContent="La recherche est indisponible. Vous pouvez toujours remplir et télécharger votre plan à la main.";}
+    finally{searchButton.disabled=false;}
   });
+  showStep(0,false);
   function documentData(blank){
     return groups.map(g=>({title:g.title,hint:g.hint,rows:g.rows.map(([id,title,...labels])=>({
       title,fields:labels.map((label,j)=>({label,value:blank?"":inputMap.get(id+"-"+j).value.trim()})),
-      source:!blank&&origins.has(id)?new URL(origins.get(id).source).hostname:""
+      source:!blank&&origins.has(id)?new URL(origins.get(id).source).hostname+(origins.get(id).historical?(id==="hospital"?" — urgence non confirmée":id==="police"?" — juridiction non confirmée":" — coordonnées à confirmer"):""):""
     }))}));
   }
   function download(mobile,blank){

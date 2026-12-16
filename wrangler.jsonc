@@ -66,6 +66,22 @@
         "limit": 5,
         "period": 60
       }
+    },
+    {
+      "name": "PREP_GEO_USER_LIMIT",
+      "namespace_id": "7081207",
+      "simple": {
+        "limit": 4,
+        "period": 60
+      }
+    },
+    {
+      "name": "PREP_GEO_GLOBAL_LIMIT",
+      "namespace_id": "7081208",
+      "simple": {
+        "limit": 10,
+        "period": 60
+      }
     }
   ],
   "workers_dev": true
