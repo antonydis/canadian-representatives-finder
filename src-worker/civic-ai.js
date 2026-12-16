@@ -2,7 +2,7 @@ import {CIVIC_BOUNDARIES,inspectCivicInput} from "./civic-policies.js";
 // Verified source directories; AI may select IDs but never invent links.
 // Curated official contacts. Numbers and pages verified against agency sites on 2026-11-20.
 // Choosing an ID does not confer legal certainty or verified municipal residency.
-import approvedContacts from "../data/public-services/approved-contacts.json";
+import approvedContacts from "../data/public-services/approved-contacts.json" with {type:"json"};
 // Public, versioned contact catalog is bundled into the Cloudflare Worker at deploy time.
 // Only the separately curated contacts file is consulted; candidate inventories are NOT routed.
 export const AGENCIES=Object.freeze(Object.fromEntries(

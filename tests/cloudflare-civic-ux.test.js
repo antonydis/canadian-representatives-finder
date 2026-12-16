@@ -97,7 +97,9 @@ test('Direct service recommendation is embedded in both orientation flows',()=>{
  assert.match(js,/result\.append\(buildDirectServiceCard\(data\.contact,data\.agency\)\)/);
  assert.match(js,/officialContainer\.append\(direct\)/);
  assert.match(js,/aiData\?\.contact/);
- assert.match(js,/directServiceText\(5\)/);
+ // The latest UI replaced the repeated representative prompt with a source qualifier.
+ assert.match(js,/summary.textContent=directServiceText\(7\)/);
+ assert.match(js,/notice.textContent=directServiceText\(6\)/);
  assert.match(js,/phone\.href='tel:'/);
  assert.match(js,/site\.target='_blank'/);
  assert.match(js,/section\.append\(title,intro,choices,detail\)/);

@@ -5,9 +5,9 @@
   "scripts": {
     "build": "node scripts/build-cloudflare.mjs",
     "dev": "npm run build && wrangler dev",
-    "deploy": "npm run build && wrangler deploy",
-    "check": "node --check src-worker/index.js && node --check scripts/build-cloudflare.mjs && node --check src-worker/civic-ai.js && node --check web/static/js/app.js && node --check src-worker/scar-email.js && node --check web/static/js/scar-wizard.js",
-    "test": "node --test tests/*.test.js"
+    "deploy": "npm run check && npm test && wrangler deploy",
+    "check": "node --check src-worker/index.js && node --check scripts/build-cloudflare.mjs && node --check src-worker/civic-ai.js && node --check web/static/js/app.js && node --check src-worker/scar-email.js && node --check web/static/js/scar-wizard.js && node --check src-worker/preparation.js && node --check scripts/preparation-data.mjs && node --check web/static/js/preparation.js",
+    "test": "npm run build && node --test tests/*.test.js && node tests/preparation-pdf.test.cjs"
   },
   "devDependencies": {
     "wrangler": "^4.166.0"

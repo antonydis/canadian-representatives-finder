@@ -5,21 +5,23 @@ This branch migrates the application from Azure Flask/Python to a **native JavaS
 ## Cloudflare Workers Builds
 
 - Git repository: antonydis/canadian-representatives-finder
-- Production branch: `cloudflare-migration` (until smoke tests pass)
+- Production branch: `cloudflare-migration`
 - Root directory: `/`
 - Build command: **leave empty**
 - Deploy command: **`npm run deploy`**
 - Preview command: `npx wrangler dev` (optional)
 - Domain: use the Worker `workers.dev` URL first; connect `infocivic.ca` only after end-to-end verification.
 
-The `deploy` script automatically runs `npm run build` to copy static files to `dist/`, generate the translations bundle, and then runs Wrangler. No Python or Pywrangler is required.
+The `deploy` script runs syntax checks and the test suite (which builds static files into `dist/` and generates translations and preparation data), then runs Wrangler. No Python or Pywrangler is required.
 
 ## API endpoints
 
 - `GET /api/health`: status, whether AI and D1 are configured; never exposes secrets.
 - `GET /api/translations`: six language catalogs.
 - `POST /api/search`: OpenNorth representatives with manual InfoCivic overrides. **Data freshness is not verified; this is not an official source.** Postal codes may span multiple districts.
-- `POST /api/classify-situation`: Anthropic AI when `ANTHROPIC_API_KEY` is set; clearly marked rule-based fallback otherwise.
+- `POST /api/classify-situation`: OpenAI with the existing secret; clearly marked rule-based fallback otherwise.
+- `GET /preparation/numerique/`: French digital disruption plan and client-generated PDFs.
+- `POST /api/preparation/services`: Quebec local directories plus optional bounded OpenAI web search; see PREPARATION.md.
 - `POST /api/feedback`: requires D1 binding `DB`.
 - `POST /api/laval/subscribe`: requires D1 binding `DB` and explicit consent.
 - `GET /api/councillor`: currently returns HTTP 501 until address-to-district matching is safely implemented (prevents misidentification).

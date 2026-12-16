@@ -1,3 +1,4 @@
+import { buildPreparationData } from "./preparation-data.mjs";
 import { cpSync, copyFileSync, mkdirSync, readFileSync, writeFileSync, readdirSync, rmSync } from "node:fs";
 import { resolve, join } from "node:path";
 
@@ -37,4 +38,7 @@ for (const name of readdirSync(join(root, "web/translations"))) {
 mkdirSync(join(out, "api"), { recursive: true });
 // /api/translations is served by the Worker, not the static asset router.
 writeFileSync(join(root, "src-worker/translations.generated.json"), JSON.stringify(translations));
+mkdirSync(join(out,"preparation","numerique"),{recursive:true});
+copyFileSync(join(root,"web/templates/preparation.html"),join(out,"preparation","numerique","index.html"));
+buildPreparationData(root);
 console.log("Built InfoCivic static assets and translation bundle.");

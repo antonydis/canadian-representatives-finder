@@ -1,0 +1,4 @@
+id,name,source_type,provider,address,city,postal_code,province,csd_id,latitude,longitude,emergency_department,phone
+odhf-1.1-2398,Cambridge Bay Health Centre (Kitikmeot Regional Health Centre),general,Public Health Agency of Canada,13d omingmak st,cambridge bay,X0E 0C0,nu,6208073,69.117411,-105.051707,unknown,
+odhf-1.1-2400,Qikiqtani General Hospital,,Nunavut,516 niaqunngusiariaq,iqaluit,X0C 0G0,nu,6204003,63.749938,-68.509098,unknown,
+odhf-1.1-2399,Rankin Inlet Health Centre,general,Public Health Agency of Canada,bag 008 rankin inlet nu x0c 0g0,rankin inlet,X0C 0G0,nu,6205017,62.815036,-92.086775,unknown,

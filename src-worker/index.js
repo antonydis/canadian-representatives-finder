@@ -1,6 +1,8 @@
-import translations from "./translations.generated.json";
-import overridesA from "../data/overrides.json";
-import overridesB from "../data/mtl_borough_overrides.json";
+import translations from "./translations.generated.json" with {type:"json"};
+import preparationDirectory from "./preparation.generated.json" with {type:"json"};
+import {preparationServices} from "./preparation.js";
+import overridesA from "../data/overrides.json" with {type:"json"};
+import overridesB from "../data/mtl_borough_overrides.json" with {type:"json"};
 import {normalizePostal, isPostalCode, boundaryAmbiguity, preferredRepresentatives} from "./quality.js";
 import {policyInput, classifyWithOpenAI, VALID_LANGS, officialContactFor, resolveAgencyContact, obviousCivicIssue} from "./civic-ai.js";
 import {validateDraftRequest,generateScarDraft} from "./scar-email.js";
@@ -185,9 +187,10 @@ async function subscribe(request,env){
 }
 export default {async fetch(request,env){
  const url=new URL(request.url),path=url.pathname;
- if(path==="/api/health")return respond({status:"ok",platform:"cloudflare",ai_configured:!!(env.OPENAI_API_KEY&&env.AI_USER_LIMIT&&env.AI_GLOBAL_LIMIT),email_configured:!!(env.OPENAI_API_KEY&&env.EMAIL_USER_LIMIT&&env.EMAIL_GLOBAL_LIMIT),storage_configured:!!env.DB});
+ if(path==="/api/health")return respond({status:"ok",platform:"cloudflare",ai_configured:!!(env.OPENAI_API_KEY&&env.AI_USER_LIMIT&&env.AI_GLOBAL_LIMIT),email_configured:!!(env.OPENAI_API_KEY&&env.EMAIL_USER_LIMIT&&env.EMAIL_GLOBAL_LIMIT),preparation_search_configured:!!(env.OPENAI_API_KEY&&env.PREP_USER_LIMIT&&env.PREP_GLOBAL_LIMIT),storage_configured:!!env.DB});
  if(path==="/api/translations"&&request.method==="GET")return respond(translations);
  if(path==="/api/councillor")return fail("not_implemented",501);
+ if(path==="/api/preparation/services")return preparationServices(request,env,preparationDirectory);
  if(path.startsWith("/api/")){
   if(request.method!=="POST")return fail("method_not_allowed",405);
   if(path==="/api/search")return search(request);
@@ -198,6 +201,7 @@ export default {async fetch(request,env){
   if(path==="/api/laval/subscribe")return subscribe(request,env);
   return fail("not_found",404);
  }
+ if(path==="/preparation"||path==="/preparation/")return Response.redirect(new URL("/preparation/numerique/",request.url),302);
  if(["/reps","/triage","/laval","/about","/privacy"].includes(path)){
   const rewritten=new URL(request.url);rewritten.pathname=({"/laval":"/laval.html","/about":"/about.html","/privacy":"/privacy.html"})[path]||"/index.html";
   return env.ASSETS.fetch(new Request(rewritten,request));

@@ -10,7 +10,9 @@
       "/api/*",
       "/reps",
       "/triage",
-      "/laval"
+      "/laval",
+      "/preparation",
+      "/preparation/"
     ]
   },
   "observability": {
@@ -46,6 +48,22 @@
       "namespace_id": "7081204",
       "simple": {
         "limit": 20,
+        "period": 60
+      }
+    },
+    {
+      "name": "PREP_USER_LIMIT",
+      "namespace_id": "7081205",
+      "simple": {
+        "limit": 3,
+        "period": 60
+      }
+    },
+    {
+      "name": "PREP_GLOBAL_LIMIT",
+      "namespace_id": "7081206",
+      "simple": {
+        "limit": 5,
         "period": 60
       }
     }

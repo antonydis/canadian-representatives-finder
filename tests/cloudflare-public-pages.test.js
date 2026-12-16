@@ -45,8 +45,9 @@ test('Optional analytics cannot load before an active opt-in',()=>{
  assert.match(consent,/if\(next==='no'\)/);
  assert.match(consent,/analyticsAllowed:\(\)=>choice==='yes'/);
 });
-test('Brand reflects InfoCivic Canada without promoting a third party in the footer',()=>{
- assert.match(main,/InfoCivic Canada/);
+test('Brand reflects the current Infocivic identity without promoting a third party in the footer',()=>{
+ assert.match(main,/<title>Infocivic \| Know who to contact in Canada<\/title>/);
+ assert.match(main,/<span class="primary">Infocivic<\/span>/);
  assert.doesNotMatch(main,/<span>Data provided by/);
  assert.match(about,/OpenNorth/);
 });

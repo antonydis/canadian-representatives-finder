@@ -1,0 +1,269 @@
+name,address,city,province,postal_code,phone,website,latitude,longitude,source_type
+Akwesasne Mohawk Police Service,73 Sweetgrass lane,Akwesasne,QC,H0M1A0,613-575-2340,https://www.akwesasnepolice.ca/,45.0002,-74.6547,répertoire policier
+Bureau des enquêtes indépendantes BEI,201 Place Charles-Le Moyne,Longueuil,QC,J4K2T5,450-640-1350,https://www.bei.gouv.qc.ca/,45.5259,-73.5188,répertoire policier
+Corps de police de Wendake,650 rue Max-Gros-Louis,Wendake,QC,G0A4V0,418-843-5491,https://police.wendake.ca/,46.8714,-71.3661,répertoire policier
+Corps de police des Abénakis,2421 rue Asban,Odanak,QC,J0G1H0,450-568-3733,https://cawolinak.com/services-de-police/,46.0773,-72.8115,répertoire policier
+Eeyou Eenou Police Force Chisasibi Detachement,9 Chisasibi Road,Chisasibi,QC,J0M1E0,819-855-3499,https://www.cngov.ca/governance-structure/departments/eeyou-eenou-police-force/,53.7771,-78.8839,répertoire policier
+Eeyou Eenou Police Force Eastmain Detachment,2 Mewaben Meskino,Eastmain,QC,J0M1W0,819-977-0213,https://www.cngov.ca/governance-structure/departments/eeyou-eenou-police-force/,52.2429,-78.5095,répertoire policier
+Eeyou Eenou Police Force Mistissini Detachment,303 Main Street,Mistissini,QC,G0W1C0,418-923-3313,https://www.cngov.ca/governance-structure/departments/eeyou-eenou-police-force/,50.4149,-73.8568,répertoire policier
+Eeyou Eenou Police Force Nemaska Detachment,16 Main Road,Nemaska,QC,J0Y3B0,819-673-2508,https://www.cngov.ca/governance-structure/departments/eeyou-eenou-police-force/,51.6806,-76.2598,répertoire policier
+Eeyou Eenou Police Force Ouje-Bougoumou Detachment,80 Ouje-Bougoumou Road,Oujé-Bougoumou,QC,G0W3C0,418-745-4060,https://www.cngov.ca/governance-structure/departments/eeyou-eenou-police-force/,49.9223,-74.8142,répertoire policier
+Eeyou Eenou Police Force Regional Headquarters,459 Wolverine Road   P.O. Box 700,Chisasibi,QC,J0M1E0,819-855-2332,https://www.cngov.ca/governance-structure/departments/eeyou-eenou-police-force/,53.7936,-78.9147,répertoire policier
+Eeyou Eenou Police Force Waskaganish Detachment,15 Kapatagan Street,Waskaganish,QC,J0M1R0,819-895-2029,https://www.cngov.ca/governance-structure/departments/eeyou-eenou-police-force/,51.4811,-78.7412,répertoire policier
+Eeyou Eenou Police Force Waswanipi Detachment,9 Highway 113,Waswanipi,QC,J0Y3C0,819-753-2545,https://www.cngov.ca/governance-structure/departments/eeyou-eenou-police-force/,49.6923,-75.9696,répertoire policier
+Eeyou Eenou Police Force Wemindji Detachment,56 Maquatau Road,Wemindji,QC,J0M1L0,819-978-3655,https://www.cngov.ca/governance-structure/departments/eeyou-eenou-police-force/,53.0039,-78.8152,répertoire policier
+Eeyou Eenou Police Force Whapmagoostui Detachment,416 Whapmakw Maskino P.O. 209,Whapmagoostui,QC,J0M1G0,819-929-3748,https://www.cngov.ca/governance-structure/departments/eeyou-eenou-police-force/,55.2758,-77.7553,répertoire policier
+Gesgapegiag Police Department,90 boul. Perron,Gesgapegiag,QC,G0C1Y0,418-759-3113,https://gesgapegiag.ca/departments-and-services/public-security/,48.2026,-65.9198,répertoire policier
+Grand quartier général de la Sûreté du Québec,1701 Rue Parthenais,Montréal,QC,H2K3S7,514-598-4141,http://www.sq.gouv.qc.ca/,45.5288,-73.5532,répertoire policier
+"GRC, Détachement de l'Équipe intégrée de la police des frontières (EIPF) -  Champlain",750 boulevard Industriel,Saint-Jean-sur-Richelieu,QC,J3B8T3,450-359-4581,http://www.grc-rcmp.gc.ca/index-fra.htm,45.3250,-73.2863,répertoire policier
+"GRC, Détachement de l'Équipe intégrée de la police des frontières (EIPF) -  Valleyfield",461 rue Dufferin,Salaberry-de-Valleyfield,QC,J6S2B3,450-377-3223,http://www.grc-rcmp.gc.ca/index-fra.htm,45.2612,-74.1062,répertoire policier
+"GRC, Détachement de l'Équipe intégrée de la police frontières (EIPF) -  Beauce",700 98e rue,Saint-Georges,QC,G5Y8G1,418-228-2332,http://www.grc-rcmp.gc.ca/index-fra.htm,46.1299,-70.6840,répertoire policier
+"GRC, Détachement de l'Estrie",4236 boulevard Bourque,Sherbrooke,QC,J1N1W7,819-564-5770,http://www.grc-rcmp.gc.ca/index-fra.htm,45.3838,-71.9652,répertoire policier
+"GRC, Détachement de la Côte-Nord",1501 boulevard Laure Ouest,Sept-Îles,QC,G4R5B8,418-962-2061,http://www.grc-rcmp.gc.ca/index-fra.htm,50.2488,-66.4015,répertoire policier
+"GRC, Détachement de la Gaspésie—Îles-de-la-Madeleine",39 boulevard de York Est,Gaspé,QC,G4X2L1,418-368-1611,http://www.grc-rcmp.gc.ca/index-fra.htm,48.8218,-64.4784,répertoire policier
+"GRC, Détachement de la Ville de Québec",925 9e rue de l'Aéroport,Québec,QC,G2G2S5,418-648-3733,http://www.grc-rcmp.gc.ca/index-fra.htm,46.7987,-71.3718,répertoire policier
+"GRC, Détachement du Bas-Saint-Laurent",405 montée Sainte-Odile,Rimouski,QC,G5N0A1,418-722-3090,http://www.grc-rcmp.gc.ca/index-fra.htm,48.4275,-68.5327,répertoire policier
+"GRC, Quartier général de la Région de l'Est",4225 boulevard Dorchester,Westmount,QC,H3Z1V5,514-939-8300,http://www.grc-rcmp.gc.ca/index-fra.htm,45.4855,-73.5879,répertoire policier
+Kebaowek Police Department,184 Rue Ogima,Kebaowek,QC,J0Z3R1,819-627-9624,https://www.facebook.com/KebaowekPolice/,46.7854,-78.9860,répertoire policier
+Kitigan Zibi Police Service,10 rue Kikinamage Mikan,Maniwaki,QC,J9E3B1,819-449-6078,https://www.facebook.com/people/Kitigan-Zibi-Police-Service/100082965447458/,46.3610,-76.0223,répertoire policier
+Listuguj Police Department,3 rue Lnu,Listuguj,QC,G0C2R0,418-788-2334,https://listuguj.ca/directorates/listuguj-public-safety-directorate/,48.0149,-66.7056,répertoire policier
+Nunavik Police Service,,Kuujjuaq,QC,J0M1C0,819-964-2488,https://www.nunavikpolice.ca/fr/,58.1169,-68.4007,répertoire policier
+"Nunavik Police Service, Akulivik",,Akulivik,QC,J0M1V0,819-496-9111,https://www.nunavikpolice.ca/fr/,,,répertoire policier
+"Nunavik Police Service, Aupaluk",,Aupaluk,QC,J0M1X0,819-491-9111,https://www.nunavikpolice.ca/fr/,,,répertoire policier
+"Nunavik Police Service, Inukjuak",,Inukjuak,QC,J0M1M0,819-254-9111,https://www.nunavikpolice.ca/fr/,,,répertoire policier
+"Nunavik Police Service, Ivujivik",,Ivujivik,QC,J0M1H0,819-922-9111,https://www.nunavikpolice.ca/fr/,,,répertoire policier
+"Nunavik Police Service, Kangiqsualujjuaq",,Kangiqsualujjuaq,QC,J0M1N0,819-337-9111,https://www.nunavikpolice.ca/fr/,58.6959,-65.9617,répertoire policier
+"Nunavik Police Service, Kangiqsujuaq",,Kangiqsujuaq,QC,J0M1K0,819-338-9111,https://www.nunavikpolice.ca/fr/,61.5996,-71.9553,répertoire policier
+"Nunavik Police Service, Kangirsuk",,Kangirsuk,QC,J0M1A0,819-935-9111,https://www.nunavikpolice.ca/fr/,60.0195,-70.0250,répertoire policier
+"Nunavik Police Service, Kuujjuaraapik",,Kuujjuarapik,QC,J0M1G0,819-929-9111,https://www.nunavikpolice.ca/fr/,55.2854,-77.7559,répertoire policier
+"Nunavik Police Service, Puvirnituq",,Puvirnituq,QC,J0M1P0,819-988-9111,https://www.nunavikpolice.ca/fr/,60.0357,-77.2700,répertoire policier
+"Nunavik Police Service, Quaqtaq",,Quaqtaq,QC,J0M1J0,819-492-9111,https://www.nunavikpolice.ca/fr/,,,répertoire policier
+"Nunavik Police Service, Salluit",,Salluit,QC,J0M1S0,819-255-9111,https://www.nunavikpolice.ca/fr/,,,répertoire policier
+"Nunavik Police Service, Tasiujaq",,Tasiujaq,QC,J0M1T0,819-633-9111,https://www.nunavikpolice.ca/fr/,58.6981,-69.9278,répertoire policier
+"Nunavik Police Service, Umiujaq",,Umiujaq,QC,J0M1Y0,819-331-9111,https://www.nunavikpolice.ca/fr/,56.5523,-76.5515,répertoire policier
+Organisme policier du Canadien National,4500 Rue Hickmore,Montréal,QC,H4T1K2,514-734-2159,http://www.cn.ca/,45.4727,-73.6946,répertoire policier
+Organisme policier du Canadien Pacifique,5901 Avenue Westminster,Côte-Saint-Luc,QC,H4W2J9,514-483-8891,http://www.cpr.ca/en/safety/cp-police-service,45.4642,-73.6741,répertoire policier
+Peacekeepers of Kahnawake,,Kahnawake,QC,J0L1B0,450-632-6505,https://kahnawakepeacekeepers.ca/,45.4110,-73.6892,répertoire policier
+Police de Naskapis,1004 chemin Kawawa,Kawawachikamach,QC,G0G2Z0,418-585-2293,http://naskapi.ca/,54.8620,-66.7618,répertoire policier
+Police Essipit,14 rue de la Réserve,Essipit,QC,G0T1K0,418-233-2037,http://innu-essipit.com/essipit/services-policiers.php,48.3444,-69.4022,répertoire policier
+Régie de police de Memphrémagog,61 chemin Southière,Magog,QC,J1X0P1,819-843-3334,http://www.ville.magog.qc.ca/b_1.asp?idMenu=140,45.2772,-72.1819,répertoire policier
+Régie de police du Lac des  Deux-Montagnes,615 20e Avenue,Deux-Montagnes,QC,J7R6B2,450-473-4686,http://www.ville.deux-montagnes.qc.ca/pages/hotel-de-ville/services/service-de-police.aspx,45.5443,-73.9185,répertoire policier
+Régie intermunicipale de police  Roussillon,90 chemin Saint-François-Xavier,Candiac,QC,J5R6M6,450-638-0911,http://www.ville.candiac.qc.ca/fr/avotreservice/servicesmunicipaux/securitepublique/police/Default.aspx,45.3842,-73.5349,répertoire policier
+Régie intermunicipale de police de Richelieu-Saint-Laurent,1578 chemin du Fer-à-Cheval,Sainte-Julie,QC,J3E0A2,450-922-7001,http://www.ville.sainte-julie.qc.ca/cgi-bin/index.cgi?page=c3_6,45.5878,-73.3262,répertoire policier
+"Régie intermunicipale de police Richelieu-Saint-Laurent, Gendarmerie Beloeil",333 rue Hertel,Beloeil,QC,J3G3N3,450-536-3333,http://www.ville.sainte-julie.qc.ca/cgi-bin/index.cgi?page=c3_6,45.5561,-73.2157,répertoire policier
+Régie intermunicipale de police Thérèse-De Blainville,150 boul. Ducharme,Sainte-Thérèse,QC,J7E4R6,450-435-2421,http://www.riptb.qc.ca/,45.6454,-73.8464,répertoire policier
+"Régie intermunicipale de police Thérèse-De Blainville, Division circulation",29 boul. De Gaulle,Lorraine,QC,J6Z3W9,450-435-2421,http://www.riptb.qc.ca/,45.6591,-73.7760,répertoire policier
+"Régie intermunicipale de police Thérèse-De Blainville, Division des enquêtes",1700 boul. de la Grande-Allée,Boisbriand,QC,J7G2Z9,450-435-2421,http://www.riptb.qc.ca/,45.6202,-73.8458,répertoire policier
+"Régie intermunicipale de police Thérèse-De Blainville, Division prévention et projets spéciaux",428 chemin de la Grande-Côte,Rosemère,QC,J7A1L1,450-435-2421,http://www.riptb.qc.ca/,45.6402,-73.7864,répertoire policier
+Sécurité publique d' Opitciwan,164 route 212,Obedjiwan,QC,G0W3B0,819-974-1481,http://www.opitciwan.ca/index.php?option=com_content&view=section&id=6&layout=blog&Itemid=8,48.6745,-74.9118,répertoire policier
+Sécurité publique de Pessamit,11 rue Utipan,Pessamit,QC,G0H1B0,418-567-2211,https://pessamit.org/securite-publique/,48.9447,-68.6564,répertoire policier
+Sécurité publique de Uashat Mak Mani-Utenam,101 boul. des Montagnais,Uashat,QC,G4R5R1,418-968-4010,https://www.itum.qc.ca/,50.2239,-66.4023,répertoire policier
+Sécurité publique de Wemotaci,64 rue Kénosi,Wemotaci,QC,G0X3R0,819-666-2238,https://www.facebook.com/spiwemotaci/,47.9015,-73.7828,répertoire policier
+Sécurité publique Mashteuiatsh,58 rue Kauk,Mashteuiatsh,QC,G0W2H0,418-275-8177,http://www.mashteuiatsh.ca/membre-de-la-communaute/securite-publique.html,,,répertoire policier
+Sécurité publique Pakua Shipi,61 rue Pakua,Pakuashipi,QC,G0G2R0,418-947-2787,https://www.facebook.com/people/Police-Pakua-Shipi/100085296905781/,,,répertoire policier
+Service de la sécurité publique de la MRC des Collines-de-l'Outaouais,7 chemin Edelweiss,La Pêche,QC,J0X3G0,819-459-2422,http://sp.mrcdescollinesdeloutaouais.qc.ca,,,répertoire policier
+Service de police de Châteauguay,55 boul. Maple,Châteauguay,QC,J6J3P9,450-698-1331,http://www.ville.chateauguay.qc.ca/public/vivre/police.asp?lang=fr&ssMenu=1,,,répertoire policier
+Service de police de l'agglomération de Longueuil,699 boul. Curé-Poirier Ouest,Longueuil,QC,J4J2J1,450-463-7011,http://www.longueuil.ca/vw/asp/gabarits/Gabarit.asp?ID_CATEGORIE=28&ID_MESSAGE=327&CAT_RAC=7,,,répertoire policier
+"Service de police de l'agglomération de Longueuil, Centre opérationnel enquête et service",7151 boul. Cousineau,Longueuil,QC,J3Y9K5,450-463-7100,http://www.longueuil.ca/vw/asp/gabarits/Gabarit.asp?ID_CATEGORIE=28&ID_MESSAGE=327&CAT_RAC=7,,,répertoire policier
+"Service de police de l'agglomération de Longueuil, Division Sud",4800 rue Leckie,Longueuil,QC,J3Z1H4,450-463-7100,http://www.longueuil.ca/vw/asp/gabarits/Gabarit.asp?ID_CATEGORIE=28&ID_MESSAGE=327&CAT_RAC=7,,,répertoire policier
+Service de police de l'Assomption   Saint-Sulpice,399 rue Dorval,L'Assomption,QC,J5W1A1,450-589-4777,http://ville.lassomption.qc.ca/mservices.html?idPage=services_police,,,répertoire policier
+Service de police de la   Ville de Mascouche,"822 Rue Brien, édifice André-Duval",Mascouche,QC,J7K2X3,450-474-4133,,,,répertoire policier
+"Service de police de la Ville de  Montréal, Poste de quartier 4",4139 boul. des Sources,Dollard-des-Ormeaux,QC,H9B2A6,514-280-0104,http://www.spvm.qc.ca,,,répertoire policier
+"Service de police de la Ville de  Montréal, Poste de quartier 5",393 boul. Saint-Jean,Pointe-Claire,QC,H9R3J2,514-280-0105,http://www.spvm.qc.ca,,,répertoire policier
+Service de police de la Ville de  Québec Centrale de police,495 boulevard Louis-XIV,Québec,QC,G2K1W3,418-641-6311,https://www.ville.quebec.qc.ca/citoyens/police/organisation/postes_de_police/index.aspx,,,répertoire policier
+Service de police de la Ville de  Québec Sainte-Foy–Sillery–Cap-Rouge,1130 route de l'Église,Québec,QC,G1V4X6,418-641-6311,https://www.ville.quebec.qc.ca/citoyens/police/organisation/postes_de_police/index.aspx,,,répertoire policier
+Service de police de la Ville de Blainville,640 boul. du Curé-Labelle,Blainville,QC,J7C2J2,450-434-5300,www.facebook.com/PoliceBlainville,,,répertoire policier
+Service de police de la Ville de Bromont,28A boulevard de l'Aéroport,Bromont,QC,J2L1S6,450-534-3131,http://www.bromont.net/index_ie_new1.htm,,,répertoire policier
+Service de police de la Ville de Gatineau,590 Boulevard Gréber,Gatineau,QC,J8T8B8,819-246-0222,http://ville.gatineau.qc.ca/page.asp?p=securite_publique/police,,,répertoire policier
+"Service de police de la Ville de Gatineau, Secteur d'Aylmer",625 chemin d'Aylmer,Gatineau,QC,J9H1A9,819-246-0222,http://ville.gatineau.qc.ca/page.asp?p=securite_publique/police,,,répertoire policier
+"Service de police de la Ville de Gatineau, Secteur de Buckingham",830 rue Georges,Gatineau,QC,J8L1K7,819-246-0222,http://ville.gatineau.qc.ca/page.asp?p=securite_publique/police,,,répertoire policier
+"Service de police de la Ville de Gatineau, Secteur de Hull",777 boul. de la Carrière,Gatineau,QC,J8Y6V1,819-246-0222,http://ville.gatineau.qc.ca/page.asp?p=securite_publique/police,,,répertoire policier
+Service de police de la Ville de Granby,125 rue Simonds Sud,Granby,QC,J2J1P7,450-776-3333,http://www.ville.granby.qc.ca/contactez/index.html,,,répertoire policier
+Service de police de la Ville de Lévis,1047 chemin du Sault,Lévis,QC,G6W0R2,418-835-8255,,,,répertoire policier
+Service de Police de la Ville de Mercier,1049 Boulevard Saint-Jean-Baptiste,Mercier,QC,J6R1B8,,http://www.ville.mercier.qc.ca,,,répertoire policier
+Service de police de la Ville de Montréal,1441 rue Saint-Urbain,Montréal,QC,H2X2M6,514-280-2000,http://www.spvm.qc.ca,,,répertoire policier
+"Service de police de la Ville de Montréal, Poste de quartier 1",2883 boul. Saint-Charles,Kirkland,QC,H9H3B5,514-280-0101,http://www.spvm.qc.ca,,,répertoire policier
+"Service de police de la Ville de Montréal, Poste de quartier 10",11756 boul. O'Brien,Montréal,QC,H4J1Y8,514-280-0110,http://www.spvm.qc.ca,,,répertoire policier
+"Service de police de la Ville de Montréal, Poste de quartier 12",21 rue Stanton,Westmount,QC,H3Y3B1,514-280-0112,http://www.spvm.qc.ca,,,répertoire policier
+"Service de police de la Ville de Montréal, Poste de quartier 13",8745 boul. LaSalle,Montréal,QC,H8P1Z2,514-280-0113,http://www.spvm.qc.ca,,,répertoire policier
+"Service de police de la Ville de Montréal, Poste de quartier 15",1625 rue de l'Église,Montréal,QC,H4E1G6,514-280-0115,http://www.spvm.qc.ca,,,répertoire policier
+"Service de police de la Ville de Montréal, Poste de quartier 16",750 rue Willibrord,Montréal,QC,H4G2T9,514-280-0116,http://www.spvm.qc.ca,,,répertoire policier
+"Service de police de la Ville de Montréal, Poste de quartier 20",1432 Rue Sainte-Catherine Ouest,Montréal,QC,H3G1R3,514-280-0120,http://www.spvm.qc.ca,,,répertoire policier
+"Service de police de la Ville de Montréal, Poste de quartier 21",1200 rue Papineau,Montréal,QC,H2K4R5,514-280-0122,http://www.spvm.qc.ca,,,répertoire policier
+"Service de police de la Ville de Montréal, Poste de quartier 23",4555 rue Hochelaga,Montréal,QC,H1V1C2,514-280-0123,http://www.spvm.qc.ca,,,répertoire policier
+"Service de police de la Ville de Montréal, Poste de quartier 26",7405 avenue Mountain Sights,Montréal,QC,H4P0B5,514-280-0126,http://www.spvm.qc.ca,,,répertoire policier
+"Service de police de la Ville de Montréal, Poste de quartier 27",1805 rue Fleury Est,Montréal,QC,H2B1H7,514-280-0127,http://www.spvm.qc.ca,,,répertoire policier
+"Service de police de la Ville de Montréal, Poste de quartier 3",14680 Boulevard de Pierrefonds,Montréal,QC,H9H4Y6,514-280-0103,http://www.spvm.qc.ca,,,répertoire policier
+"Service de police de la Ville de Montréal, Poste de quartier 30",8930 boul. Pie-IX,Montréal,QC,H1Z4H9,514-280-0130,http://www.spvm.qc.ca,,,répertoire policier
+"Service de police de la Ville de Montréal, Poste de quartier 31",8225 avenue de l'Esplanade,Montréal,QC,H2P2R5,514-280-0131,http://www.spvm.qc.ca,,,répertoire policier
+"Service de police de la Ville de Montréal, Poste de quartier 35",920 rue Bélanger,Montréal,QC,H2S3P4,514-280-0135,http://www.spvm.qc.ca,,,répertoire policier
+"Service de police de la Ville de Montréal, Poste de quartier 38",1033 rue Rachel Est,Montréal,QC,H2J2J5,514-280-0138,http://www.spvm.qc.ca,,,répertoire policier
+"Service de police de la Ville de Montréal, Poste de quartier 39",6100 boul. Henri-Bourassa Est,Montréal,QC,H1G5X3,514-280-0139,http://www.spvm.qc.ca,,,répertoire policier
+"Service de police de la Ville de Montréal, Poste de quartier 42",8181 boul. Lacordaire,Montréal,QC,H1R2A3,514-280-0142,http://www.spvm.qc.ca,,,répertoire policier
+"Service de police de la Ville de Montréal, Poste de quartier 44",4807 rue Molson,Montréal,QC,H1Y0A2,514-280-0144,http://www.spvm.qc.ca,,,répertoire policier
+"Service de police de la Ville de Montréal, Poste de quartier 45",8200 boul. Maurice-Duplessis,Montréal,QC,H1E2Y5,514-280-0145,http://www.spvm.qc.ca,,,répertoire policier
+"Service de police de la Ville de Montréal, Poste de quartier 46",6850 boul. Joseph-Renaud,Montréal,QC,H1K3V4,514-280-0146,http://www.spvm.qc.ca,,,répertoire policier
+"Service de police de la Ville de Montréal, Poste de quartier 48",6905 rue Notre-Dame Est,Montréal,QC,H1N2G1,514-280-0148,http://www.spvm.qc.ca,,,répertoire policier
+"Service de police de la Ville de Montréal, Poste de quartier 49",1498 boul. Saint-Jean-Baptiste,Montréal,QC,H1B4A4,514-280-0149,http://www.spvm.qc.ca,,,répertoire policier
+"Service de police de la Ville de Montréal, Poste de quartier 50",888 boul Maisonneuve Est,Montréal,QC,H2L4S8,514-280-0150,http://www.spvm.qc.ca,,,répertoire policier
+"Service de police de la Ville de Montréal, Poste de quartier 7",1761 rue Grenet,Montréal,QC,H4L2R6,514-280-0107,http://www.spvm.qc.ca,,,répertoire policier
+"Service de police de la Ville de Montréal, Poste de quartier 8",170 15e avenue,Montréal,QC,H8S3L9,514-280-0108,http://www.spvm.qc.ca,,,répertoire policier
+"Service de police de la Ville de Montréal, Poste de quartier 9",5501 Avenue Westminster,Côte-Saint-Luc,QC,H4W2J2,514-280-0109,http://www.spvm.qc.ca,,,répertoire policier
+"Service de police de la Ville de Montréal, Service à la communauté - Est",7700 Boulevard Langelier,Montréal,QC,H1S2Z6,514-280-0900,http://www.spvm.qc.ca,,,répertoire policier
+"Service de police de la Ville de Montréal, Service à la communauté - Nord",855 Boulevard Crémazie Est,Montréal,QC,H2M2T7,514-280-0800,http://www.spvm.qc.ca,,,répertoire policier
+"Service de police de la Ville de Montréal, Service à la communauté - Ouest",2805 boul. Thimens,Montréal,QC,H4R1T4,514-280-0600,http://www.spvm.qc.ca,,,répertoire policier
+"Service de police de la Ville de Montréal, Service à la communauté - Sud",980 Rue Guy,Montréal,QC,H3H2K3,514-280-0700,http://www.spvm.qc.ca,,,répertoire policier
+Service de police de la Ville de Saint-Eustache,144 rue Dorion,Saint-Eustache,QC,J7R2N7,,http://ville.saint-eustache.qc.ca/fr/services_municipaux/securite_publique_police.asp,,,répertoire policier
+Service de police de la Ville de Saint-Jérôme,500 rue Filion,Saint-Jérôme,QC,J7Z1H9,450-432-1111,http://www.ville.saint-jerome.qc.ca/pages/aVivre/service-de-police.aspx,,,répertoire policier
+Service de police de la Ville de Terrebonne,1004 avenue Gabrielle-Roy,Terrebonne,QC,J6Y0P2,450-471-4121,http://www.ville.terrebonne.qc.ca/securite-publique_service-police.php,,,répertoire policier
+"Service de police de la Ville de Terrebonne, Poste Bois-Des-Filion",485 boul. Adolphe-Chapleau,Bois-des-Filion,QC,J6Z1H9,450-471-4121,http://www.ville.terrebonne.qc.ca/securite-publique_service-police.php,,,répertoire policier
+"Service de police de la Ville de Terrebonne, Poste Sainte-Anne-Des-Plaines",221 5e avenue,Sainte-Anne-des-Plaines,QC,J0N1H0,450-471-4121,http://www.ville.terrebonne.qc.ca/securite-publique_service-police.php,,,répertoire policier
+"Service de police de la Ville de Terrebonne, Poste Secteur Lachenaie",359 montée des Pionniers,Terrebonne,QC,J6V1N5,450-471-4121,http://www.ville.terrebonne.qc.ca/securite-publique_service-police.php,,,répertoire policier
+"Service de police de la Ville de Terrebonne, Poste secteur Laplaine",3630 Rue Émile-Roy,Terrebonne,QC,J7M1A1,450-471-4121,http://www.ville.terrebonne.qc.ca/securite-publique_service-police.php,,,répertoire policier
+Service de police de Laval Centre des enquêtes - Comptoir de service,2911 boul. Chomedey,Laval,QC,H7V3Z4,450-662-4242,https://www.laval.ca/police/,,,répertoire policier
+"Service de police de Laval, Gendarmerie - Édifice Valérie-Gignac",3225 boul. Saint-Martin Est,Laval,QC,H7E4Y5,450-662-3400,https://www.laval.ca/police/,,,répertoire policier
+"Service de police de Laval, Poste de quartier 1",1245 montée du Moulin,Laval,QC,H7A3V6,450-662-4310,https://www.laval.ca/police/,,,répertoire policier
+"Service de police de Laval, Poste de quartier 2",289 rue Cartier Ouest,Laval,QC,H7N2J1,450-662-7820,https://www.laval.ca/police/,,,répertoire policier
+"Service de police de Laval, Poste de quartier 3",560 2e Rue,Laval,QC,H7V1H3,450-978-6830,https://www.laval.ca/police/,,,répertoire policier
+"Service de police de Laval, Poste de quartier 4",6500 boul. Arthur-Sauvé bureau 500,Laval,QC,H7R3X7,450-662-7140,https://www.laval.ca/police/,,,répertoire policier
+"Service de police de Laval, Poste de quartier 5",187 boul. Sainte-Rose Est,Laval,QC,H7L1L5,450-978-6850,https://www.laval.ca/police/,,,répertoire policier
+"Service de police de Laval, Poste de quartier 6",5555 Boulevard des Laurentides,Laval,QC,H7K2K4,450-662-4860,https://www.laval.ca/police/,,,répertoire policier
+Service de police de Manawan,10 rue Otapi,Manawan,QC,J0K1M0,819-971-1714,http://www.manawan.com/securite,,,répertoire policier
+Service de police de Mirabel,14113 rue Saint-Jean,Mirabel,QC,J7J1Y4,450-475-7706,http://ville.mirabel.qc.ca/page-services-police.php,,,répertoire policier
+Service de police de Pikogan,215 rue Hector-Polson,Pikogan,QC,J9T3A3,819-732-4411,https://pikogan.com/page/1024703,,,répertoire policier
+Service de police de Repentigny,1 montée des Arsenaux,Repentigny,QC,J5Z2C1,450-470-3600,http://www.ville.repentigny.qc.ca/police/,,,répertoire policier
+Service de police de Saguenay,2890 place Davis,Saguenay,QC,G7X7W7,418-699-6000,http://www.ville.saguenay.qc.ca/citoyen/Protection+publique/protectionPublique/police.htm?lang=fr,,,répertoire policier
+Service de police de Saguenay Arrondissement de La Baie,491 boul. de la Grande-Baie Sud,Saguenay,QC,G7B2C9,418-699-6000,http://www.ville.saguenay.qc.ca/citoyen/Protection+publique/protectionPublique/police.htm?lang=fr,,,répertoire policier
+"Service de police de Saguenay, Arrondissement de Chicoutimi",315 rue de l'hôtel-de-ville,Saguenay,QC,G7H4W8,418-699-6000,http://www.ville.saguenay.qc.ca/citoyen/Protection+publique/protectionPublique/police.htm?lang=fr,,,répertoire policier
+Service de police de Saint-Jean-sur-Richelieu,325 rue MacDonald,Saint-Jean-sur-Richelieu,QC,J3B8J3,450-359-9222,https://sjsr.ca/police/,,,répertoire policier
+Service de police de Sherbrooke,575 rue Maurice-Houle,Sherbrooke,QC,J1H5H9,819-821-5555,http://www.ville.sherbrooke.qc.ca/webconcepteur/web/VilledeSherbrooke/fr/services/police/nav/Servicedepolice/servicedepolice2.html,,,répertoire policier
+Service de police de Trois-Rivières,2250 boul. des Forges,Trois-Rivières,QC,G8Z1V2,819-691-2929,http://citoyen.v3r.net/portail/index.aspx?sect=0&module=5&module2=1&MenuID=107&CPage=1,,,répertoire policier
+Service de police Lac-Simon,1017 rue Wabanonik,Lac-Simon,QC,J0Y3M0,819-736-3091,https://www.facebook.com/people/Police-Lac-Simon/100075920863606/,,,répertoire policier
+SQ -Projet des enquêtes spécialisés Bureau des enquêtes régionale ( BRE ),1250 Rue Nobel,Boucherville,QC,J4B5H1,450-641-4801,http://www.sq.gouv.qc.ca/,,,répertoire policier
+Sûreté du Québec Poste de Mascouche,3005 Avenue de la Gare,Mascouche,QC,J7K0P9,450-474-7743,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, Autoroutier Chaudière-Appalaches",505 rue de l'Aréna,Lévis,QC,G7A1C9,418-831-2525,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, Autoroutier de Cartier-Champlain",977 rue Pierre-Dupuy,Longueuil,QC,J4K1A1,450-442-1035,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, Autoroutier de l'Estrie",4080 Rue Sherbrooke,Magog,QC,J1X5R2,819-868-6664,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, Autoroutier de l'Outaouais",85 rue Jean-Proulx,Gatineau,QC,J8Z1W2,819-779-6245,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, Autoroutier de la Mauricie",1445 rue Saint-Maurice,Trois-Rivières,QC,G8V2N1,819-379-7636,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, Autoroutier de la Montérégie Est",55 chemin Saint-François-Xavier,Candiac,QC,J5R4V4,450-632-1080,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, Autoroutier de la Montérégie Ouest",3658 boul. Cité des Jeunes,Vaudreuil-Dorion,QC,J7V8P2,450-455-7114,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, Autoroutier de Laval",545 boul. Curé-Labelle,Laval,QC,H7P2P5,450-622-5541,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, Autoroutier de Montréal",4060 rue Seré,Montréal,QC,H4T1A6,514-341-4411,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, Autoroutier de Québec",5005 boul. Pierre-Bertrand,Québec,QC,G2K1M1,418-623-6249,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, Autoroutier des Laurentides",4 boul. de La Salette bur. 200,Saint-Jérôme,QC,J7Y5G5,450-436-8181,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, Autoroutier des Maskoutains",1049 Boulevard Saint-Jean-Baptiste,Mercier,QC,J6R1B8,450-691-6090,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, Autoroutier du Bas-Saint-Laurent",125 rue Jacques-Athanase,Rivière-du-Loup,QC,G5R5H2,418-862-9191,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, Autoroutier du Centre-du-Québec",2000 boul. Foucault,Drummondville,QC,J2E0E1,819-478-2577,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, Crime contre la personne",1701 rue Parthenais Bur. 4.03,Montréal,QC,H2K3S7,999-999-9999,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, Division des enquêtes régionales - ATNQ  (Abitibi-Témiscamingue-Nord-du-Québec)",205 Boulevard Rideau,Rouyn-Noranda,QC,J9X5R8,819-763-4828,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, Équipe des enquêtes régionales Alma",2775 avenue du Pont Sud,Alma,QC,G8B5V2,418-662-3911,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC d'Abitibi",31 4e rue Est,Amos,QC,J9T1Y3,819-732-3311,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC d'Abitibi-Ouest",35 av. Langlois,La Sarre,QC,J9Z3K2,819-333-2377,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC d'Acton",1855 rue Landry,Acton Vale,QC,J0H1A0,450-546-3663,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC d'Antoine-Labelle",100 rue Godard,Mont-Laurier,QC,J9L3T6,819-623-2211,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC d'Argenteuil",350 avenue Béthany,Lachute,QC,J8H4G8,450-562-2442,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC d'Arthabaska",30 boul. Labbé Sud,Victoriaville,QC,G6S1B5,819-752-4545,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC d'Avignon auxiliaire",31 boulevard Perron Est,Matapédia,QC,G0J1V0,418-865-2115,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC d'Avignon et de Bonaventure",128 route 132 Ouest,New Richmond,QC,G0C2B0,418-392-4411,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Beauce-Sartigan",3100 120e Rue,Saint-Georges,QC,G5Y0S8,418-228-5531,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Beauharnois-Salaberry",625 rue Hébert,Salaberry-de-Valleyfield,QC,J6S0K9,450-370-4350,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Bécancour",1365 boul. Bécancour,Bécancour,QC,G9H3V1,819-298-2211,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Bellechasse",193 rue Principale,Saint-Gervais,QC,G0R3C0,418-887-4058,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Bonaventure auxiliaire",87 rue Principale,New Carlisle,QC,G0C1Z0,418-752-2251,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Brome-Missisquoi",2733 rue Principale,Dunham,QC,J0E1M0,450-266-1122,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Caniapiscau",299 rue Le Carrefour local 30A,Fermont,QC,G0G1J0,418-287-3555,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Caniapiscau auxiliaire",76 rue Atlantic,Schefferville,QC,G0G2T0,418-585-2626,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Charlevoix",16 rue du Moulin,Baie-Saint-Paul,QC,G3Z2R8,418-435-2012,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Charlevoix-Est",168 boul. Notre-Dame,Clermont,QC,G4A1G1,418-439-6473,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Coaticook",557 rue Main Ouest,Coaticook,QC,J1A2S5,819-849-4813,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de D'Autray",1050 rue Lamarche,Berthierville,QC,J0K1A0,450-836-6272,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de D'Autray auxiliaire",55 rue Grenier,Saint-Gabriel-de-Brandon,QC,J0K2N0,450-835-4768,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de D'Autray secondaire",39 ch. de Lavaltrie,Lavaltrie,QC,J5T2H3,450-586-2733,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Deux-Montagnes",2029 ch. d'Oka,Oka,QC,J0N1E0,450-479-1313,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Drummond",1600 boul. Saint-Joseph,Drummondville,QC,J2C7V7,819-478-2575,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Joliette",733 rue Richard,Joliette,QC,J6E2T8,450-759-5222,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Kamouraska",225 rue Rochette,Saint-Pascal,QC,G0L3Y0,418-492-3638,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de l'Érable",1330 rue Édouard-Dufour,Plessisville,QC,G6L5S2,819-362-1221,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de l'Île-d'Orléans",939 route Prévost,Saint-Pierre-de-l'Île-d'Orléans,QC,G0A4E0,418-828-4141,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de l'Islet",506 route de l'Église,Saint-Jean-Port-Joli,QC,G0R3G0,418-598-3343,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de La Côte-de-Beaupré",9500 boul. Sainte-Anne,Sainte-Anne-de-Beaupré,QC,G0A3C0,418-827-4545,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de la Côte-de-Gaspé",167 boulevard Gaspé,Gaspé,QC,G4X1A4,418-368-3232,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de la Côte-de-Gaspé auxiliaire",61 rue Saint-François-Xavier Est,Grande-Vallée,QC,G0E1K0,418-393-2020,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de La Côte-du-Golfe-Saint-Laurent",1141 boul. Docteur-Camille-Marcoux,Blanc-Sablon,QC,G0G1W0,418-461-2162,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de La Haute-Côte-Nord",130 route 138 Est,Forestville,QC,G0T1E0,418-587-2238,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de La Haute-Côte-Nord auxiliaire",406 rue Bateau-Passeur,Tadoussac,QC,G0T2A0,418-235-4486,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de La Haute-Gaspésie",285 boul. Sainte-Anne Ouest,Sainte-Anne-des-Monts,QC,G4V1S3,418-763-3344,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de La Haute-Yamaska",505 rue Lewis Ouest,Waterloo,QC,J0E2N0,450-539-3252,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de La Jacques-Cartier",1045 boul. du Lac,Lac-Beauport,QC,G3B0X4,418-841-3911,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de La Matanie",1333 avenue du Phare Ouest,Matane,QC,G4W3M6,418-562-2222,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de La Matapédia",155 av. Gaétan-Archambault,Amqui,QC,G5J2K7,418-629-4464,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de La Mitis",2 rue Saint-Rémi,Price,QC,G0J1Z0,418-775-1525,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de La Nouvelle-Beauce",644 Route Cameron,Sainte-Marie,QC,G6E0G3,418-387-4438,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de La Rivière-du-Nord",3044 boul. du Curé-Labelle,Prévost,QC,J0R1T0,450-224-8922,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de La Vallée-de-l'Or",1151 rue de l'Escale,Val-d'Or,QC,J9P4G7,819-825-6161,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de La Vallée-de-l'Or auxiliaire",270 14e Avenue,Senneterre,QC,J0Y2M0,819-737-2396,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de La Vallée-de-la-Gatineau",161 boul. Desjardins,Maniwaki,QC,J9E2C9,819-449-4333,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de la Vallée-du-Richelieu",4000 rue des Loisirs,Saint-Mathieu-de-Beloeil,QC,J3G2C9,450-536-0032,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Lac-Saint-Jean-Est",2775 av. du Pont Sud,Alma,QC,G8B5V2,418-662-6606,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Lotbinière",180 boul. Laurier,Laurier-Station,QC,G0S1N0,418-728-2313,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Manicouagan",1010 rue de Mingan,Baie-Comeau,QC,G5C3C3,418-294-1227,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Maria-Chapdelaine",381 8e avenue,Dolbeau-Mistassini,QC,G8L3E4,418-276-2871,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Maskinongé",647 boul. Saint-Laurent Est,Louiseville,QC,J5V1J1,819-228-2774,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Maskinongé auxiliaire",425 boul. Trudel Ouest,Saint-Boniface,QC,G0X2L0,819-535-1900,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Matawinie",3398 rue Queen,Rawdon,QC,J0K1S0,450-834-2578,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Matawinie auxiliaire",8081 chemin Brassard,Saint-Michel-des-Saints,QC,J0K3B0,450-833-6378,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Matawinie secondaire",920 rue Principale,Saint-Donat,QC,J0T2C0,819-424-4617,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Mékinac",626 route 153,Saint-Tite,QC,G0X3H0,418-365-4365,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Memphrémagog",4080 Rue Sherbrooke,Magog,QC,J1X5R2,819-868-3666,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Minganie",1174 boul. de l'Escale,Havre-Saint-Pierre,QC,G0G1P0,418-538-2118,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Montcalm",1701 route 335,Saint-Lin-Laurentides,QC,J5M1Y3,450-439-1911,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Montmagny",303 rue des Entrepreneurs,Montmagny,QC,G5V4S9,418-248-3705,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Nicolet-Yamaska",124 rue Denis-Desaulniers,Nicolet,QC,J3T1C6,819-293-4428,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Papineau",380 rue Papineau,Papineauville,QC,J0V1R0,819-427-6269,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Pierre-de Saurel",1805 boulevard Saint-Louis,Sorel-Tracy,QC,J3R5A2,450-743-7947,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Pontiac",1320 route 148,Campbell's Bay,QC,J0X1K0,819-648-2141,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Portneuf",180 boul. Notre-Dame,Pont-Rouge,QC,G3H3K7,418-873-1234,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Rimouski-Neigette",393 Rue Vanier,Rimouski,QC,G5L8X1,418-721-7308,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Rivière-du-Loup",555 rue Lafontaine,Rivière-du-Loup,QC,G5R3C5,418-862-6303,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Robert-Cliche",1115 avenue du Palais,Saint-Joseph-de-Beauce,QC,G0S2V0,418-397-5247,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Rouville",331 chemin de Chambly,Marieville,QC,J3M1N9,450-460-4429,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Sept-Rivières",151 rue du Père-Divet,Sept-Îles,QC,G4R5M8,418-962-9438,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Sept-Rivières auxiliaire",63 route 138,Port-Cartier,QC,G5B2J2,418-766-2112,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Témiscamingue",26 rue Notre-Dame-de-Lourdes,Ville-Marie,QC,J9V1Y1,819-629-2356,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Témiscamingue auxiliaire",1421 ch. Kipawa,Témiscaming,QC,J0Z3R0,819-627-3378,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Témiscouata",748 Montée du Détour,Témiscouata-sur-le-Lac,QC,G0L1X0,418-899-6757,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Vaudreuil-Soulanges Est",599 boul. Harwood,Vaudreuil-Dorion,QC,J7V7W2,450-424-1212,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC de Vaudreuil-Soulanges Ouest",551 route 201,Saint-Clet,QC,J0P1S0,450-456-3883,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC des Appalaches",160 Rue Caouette Ouest,Thetford Mines,QC,G6G7M7,418-338-0111,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC des Basques",398 rue Jean-Rioux,Trois-Pistoles,QC,G0L4K0,418-851-3833,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC des Chenaux",750 2e avenue,Sainte-Anne-de-la-Pérade,QC,G0X2J0,418-325-2272,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC des Etchemins",1139 route 277,Lac-Etchemin,QC,G0R1S0,418-625-2901,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC des Jardins-de-Napierville",522 rue Saint-Jacques,Napierville,QC,J0J1L0,450-245-0666,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC des Laurentides",501 rue Léonard,Sainte-Agathe-des-Monts,QC,J8C2Y5,819-326-3131,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC des Laurentides auxiliaire",380 Rue Siméon,Mont-Tremblant,QC,J8E2R2,819-425-2723,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC des Maskoutains",925 rue Dessaulles,Saint-Hyacinthe,QC,J2S3C4,450-778-2811,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC des Pays-d'En-Haut",2141 chemin Jean-Adam,Saint-Sauveur,QC,J0R1R2,450-227-6848,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC des Sources",600 rue Gosselin,Wotton,QC,J0A1N0,819-828-1313,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC du Domaine-du-Roy",235 rue Tanguay,Roberval,QC,G8H3B3,418-275-0433,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC du Domaine-du-Roy auxiliaire",1205 boul. Saint-Félicien,Saint-Félicien,QC,G8K3H5,418-679-0240,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC du Fjord-du-Saguenay",355 route 172,Saint-Ambroise,QC,G7P2N5,418-672-2451,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC du Fjord-du-Saguenay auxiliaire",1110 Rue des Roitelets,Saguenay,QC,G7H6N3,418-549-4576,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC du Granit",3025 rue Laval,Lac-Mégantic,QC,G6B1A5,819-583-1710,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC du Haut-Richelieu",88 rue de l'Église Nord,Lacolle,QC,J0J1J0,450-246-3856,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC du Haut-Saint-Francois",440 rue Craig Nord,Cookshire-Eaton,QC,J0B1M0,819-875-3331,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC du Haut-Saint-Laurent",25 rue Saint-Paul,Ormstown,QC,J0S1K0,450-829-2887,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC du Rocher-Percé",323 boul. Pabos,Chandler,QC,G0C2H0,418-689-1305,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, MRC du Val-Saint-Francois",735 rue Gouin,Richmond,QC,J0B2H0,819-826-3755,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, Poste de Chapais-Chibougamau",133 rue Dubuc,Chibougamau,QC,G8P2H4,418-748-7652,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, Poste de la Ville de la Tuque",1491 boul. Ducharme,La Tuque,QC,G9X4R7,819-523-2731,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, Poste de la Ville de Rouyn-Noranda",205 boul. Rideau,Rouyn-Noranda,QC,J9X5R8,819-763-4900,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, Poste de la Ville de Shawinigan",1600 boul. Hubert-Bierman,Shawinigan,QC,G9N8L2,819-539-6262,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, Poste de Lebel-Sur-Quévillon",991 boul. Quévillon,Lebel-sur-Quévillon,QC,J0Y1X0,819-755-4811,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, Poste de Matagami",89 boul. Matagami,Matagami,QC,J0Y2A0,819-739-2205,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, Poste de Nunavik",661 rue Siuralikuut,Kuujjuaq,QC,J0M1C0,819-964-2400,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, Poste de Radisson auxiliaire Matagami",2 av. Des Groseilliers,Eeyou Istchee Baie-James,QC,J0Y2X0,819-638-8788,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, Poste des Îles-de-la-Madeleine",70 ch. du Gros-Cap,Les Îles-de-la-Madeleine,QC,G4T1R3,418-986-5555,http://www.sq.gouv.qc.ca/,,,répertoire policier
+"Sûreté du Québec, Unité d'enquête de Sherbrooke",40 rue Don Bosco Sud,Sherbrooke,QC,J1L1W4,819-572-6017,http://www.sq.gouv.qc.ca/,,,répertoire policier
+Timiskaming First Nation Police Force,10 route Stanger,Notre-Dame-du-Nord,QC,J0Z3B0,819-723-2810,https://tfnadmin.wixsite.com/tfnadmin/copy-of-about-us-12,,,répertoire policier
+Unité permanente anticorruption UPAC,2100 Avenue Pierre-Dupuy,Montréal,QC,H3C3R5,514-228-3098,https://upac.gouv.qc.ca/,,,répertoire policier
