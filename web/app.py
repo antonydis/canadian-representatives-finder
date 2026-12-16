@@ -491,6 +491,10 @@ def translations():
     return jsonify(load_translations())
 
 
+from web.preparation import register as register_preparation
+register_preparation(app, ai_client, _allow_request, _client_ip)
+
+
 if __name__ == "__main__":
     # Fix #5: debug mode controlled by env var, never on by default
     debug = os.getenv("FLASK_DEBUG", "false").lower() == "true"
