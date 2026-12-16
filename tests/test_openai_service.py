@@ -19,4 +19,4 @@ def test_openai_adapter_search(monkeypatch):
     p=calls[0][1]["json"]
     assert p["model"]=="test-model"
     assert p["tools"]==[{"type":"web_search"}]
-    assert p["store"] is False and p["max_tool_calls"]==6
+    assert p["store"] is False and p["max_tool_calls"]==3
