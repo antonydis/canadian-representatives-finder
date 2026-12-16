@@ -1,9 +1,14 @@
 """Quebec digital disruption plan. No personal plan data reaches this endpoint."""
 import json
 import re
+import os
+import time
+from collections import deque
+from threading import Lock
 from urllib.parse import urlsplit
 from flask import Blueprint, jsonify, render_template, request
 from web.healthcare_data import local_candidates
+from web.police_data import police_candidates
 from web.openai_service import respond, output_text, AIError
 
 bp = Blueprint("preparation", __name__)
@@ -11,7 +16,7 @@ POSTAL = re.compile(r"[GHJ][0-9][ABCEGHJKLMNPRSTVWXYZ][0-9][ABCEGHJKLMNPRSTVWXYZ
 TYPES = ("hospital", "clsc", "pharmacy", "police", "municipality", "radio")
 PROMPT = """Tu recherches des services publics de préparation aux perturbations numériques au Québec.
 Utilise obligatoirement web_search. Recherche le secteur du code postal et consulte les sites officiels.
-Les candidats ODHF fournis sont historiques (2020), NON vérifiés, incomplets et peuvent être erronés.
+Les candidats ODHF (2020) et le répertoire policier (date des données inconnue) sont NON vérifiés, incomplets et peuvent être erronés. Le répertoire policier ne détermine pas la juridiction.
 Utilise-les comme pistes de recherche, pas comme preuve. Cherche ailleurs si nécessaire.
 Hôpital : service d'urgence confirmé sur le site officiel de santé; CLSC : pertinent pour le secteur;
 pharmacie : suggestion de proximité; police : juridiction et numéro non urgent; municipalité : service municipal;
@@ -22,7 +27,7 @@ frequency, source (URL HTTPS exacte citée pour cet objet), emergency_department
 l'établissement hospitalier a une urgence confirmée dans la source officielle actuelle).
 Pour la radio, frequency doit être au format 95,1 FM ou 730 AM. Champs inconnus : chaîne vide.
 Cite chaque source avec les annotations de recherche web. Omet tout résultat insuffisamment étayé.
-Ne cite pas le fichier ODHF historique comme preuve de services actuels. Réponds en français."""
+Ne cite pas les répertoires historiques comme preuve de services actuels. Réponds en français."""
 
 def clean(value, size=160):
     return " ".join(value.split())[:size] if isinstance(value, str) else ""
@@ -87,6 +92,20 @@ def parse_response(response):
 def plan():
     return render_template("preparation.html")
 
+# Process-local cost safeguard; use infrastructure quotas for multiple workers.
+_search_lock = Lock()
+_search_window = deque()
+
+def allow_search(ip):
+    now=time.monotonic()
+    with _search_lock:
+        while _search_window and now-_search_window[0][0]>=3600:
+            _search_window.popleft()
+        if len(_search_window)>=60 or sum(t>now-60 and addr==ip for t,addr in _search_window)>=3:
+            return False
+        _search_window.append((now,ip))
+        return True
+
 def register(app, allow_request, client_ip):
     app.register_blueprint(bp)
     @app.post("/api/preparation/services")
@@ -105,15 +124,18 @@ def register(app, allow_request, client_ip):
             return jsonify(error="invalid_postal"), 400
         try:
             candidates = local_candidates(postal)
+            candidates["police"] = police_candidates(postal)
         except (OSError, ValueError, KeyError):
             candidates = {}
         if data.get("local_only"):
             return jsonify(services={}, candidates=candidates, search_status="local_only")
+        if not os.environ.get("OPENAI_API_KEY", "").strip() or not allow_search(client_ip()):
+            return jsonify(services={}, candidates=candidates, search_status="lookup_unavailable")
         try:
             # Only user-supplied postal code plus public reference candidates reach OpenAI.
             public = {k:[{"name":r["name"],"postal_code":r["postal_code"],"source_type":r["source_type"]} for r in rows]
                       for k,rows in candidates.items()}
-            response = respond(PROMPT, f"Code postal québécois: {postal[:3]} {postal[3:]}\nPistes ODHF : " +
+            response = respond(PROMPT, f"Code postal québécois: {postal[:3]} {postal[3:]}\nPistes des répertoires publics : " +
                                json.dumps(public, ensure_ascii=False), search=True)
             return jsonify(services=parse_response(response), candidates=candidates, search_status="complete")
         except (AIError, ValueError, TypeError, KeyError):
