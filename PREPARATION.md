@@ -40,9 +40,9 @@ The Quebec police directory adds 268 public directory records; see data/public-s
    Candidates are displayed separately as historical information; they never populate the
    "hospital with emergency" field automatically.
 2. OpenAI search uses these public candidates as hints and searches current official sources.
-   Only results with returned URL citations (and official Quebec health host for hospital/CLSC)
+   Only results with exact API-returned URL citations or search-source metadata (and official Quebec health host for hospital/CLSC)
    may prefill fields. A hospital must be explicitly reported as having an emergency department
-   by the model. OpenAI URL citations do not contain independent excerpts: the application
+   by the model. OpenAI citations and consulted URLs do not confirm the content independently: the application
    cannot guarantee the facts, service status, or jurisdiction. Every suggestion must be reviewed.
 3. If lookup fails or lacks evidence, show historical data and preserve manual completion.
    Do not save AI outputs automatically to the permanent directory.

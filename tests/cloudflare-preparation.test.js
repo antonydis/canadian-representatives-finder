@@ -35,7 +35,7 @@ test("manual/local route works without OpenAI and never sends private plan field
  assert.equal((await preparationServices(request({postal_code:"M5V1A1"}),{},directory,cannotFetch)).status,400);
 });
 test("AI cannot call API without key and both rate limit bindings; allowed request uses bounded web search",async()=>{
- let calls=0;const fakeFetch=async(url,opts)=>{calls++;assert.equal(url,"https://api.openai.com/v1/responses");const p=JSON.parse(opts.body);assert.equal(p.model,"gpt-6-luna");assert.equal(p.store,false);assert.equal(p.max_tool_calls,3);assert.deepEqual(p.tools,[{type:"web_search"}]);return Response.json(apiResponse(validRow));};
+ let calls=0;const fakeFetch=async(url,opts)=>{calls++;assert.equal(url,"https://api.openai.com/v1/responses");const p=JSON.parse(opts.body);assert.equal(p.model,"gpt-6-luna");assert.equal(p.store,false);assert.equal(p.max_tool_calls,3);assert.deepEqual(p.tools,[{type:"web_search"}]);assert.equal(p.tool_choice,"required");assert.deepEqual(p.include,["web_search_call.action.sources"]);assert.equal(p.text.format.type,"json_schema");return Response.json(apiResponse(validRow));};
  const rate={limit:async()=>({success:true})};
  const rejected={limit:async()=>({success:false})};
  const res=await preparationServices(request({postal_code:postal}),{OPENAI_API_KEY:"test"},directory,fakeFetch);
@@ -53,4 +53,14 @@ test("Worker routes and static build are wired without altering other routes",as
  assert.match(readFileSync("dist/preparation/numerique/index.html","utf8"),/Crises numériques/);
  const health=await worker.fetch(new Request("https://infocivic.ca/api/health"),{});
  assert.equal((await health.json()).platform,"cloudflare");
+});
+
+test("structured result accepts only exact returned web source metadata, never an invented URL",()=>{
+ const res={status:"completed",output:[
+  {type:"web_search_call",status:"completed",action:{sources:[{type:"url",url:source}]}},
+  {type:"message",content:[{type:"output_text",text:JSON.stringify({services:[validRow]}),annotations:[]}]}
+ ]};
+ assert.equal(parseResponse(res).hospital.verification,"review_required");
+ res.output[0].action.sources=[];
+ assert.deepEqual(parseResponse(res),{});
 });
