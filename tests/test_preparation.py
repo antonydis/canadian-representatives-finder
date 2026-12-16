@@ -41,3 +41,13 @@ def test_local_candidates_are_historical_not_emergency_verified():
                 assert row["emergency_department"]=="unknown"
                 assert not row["phone"]
     assert local_candidates("Z9Z9Z9")=={"hospital":[],"clsc":[]}
+
+
+def test_police_directory_is_unverified():
+    from web.police_data import load_police,police_candidates
+    assert len(load_police())==268
+    assert "prenom" not in load_police()[0] and "nom" not in load_police()[0]
+    candidates=police_candidates("H7N1A1")
+    assert candidates and any("Laval" in r["name"] for r in candidates)
+    assert all(r["jurisdiction"]=="unknown" for r in candidates)
+    assert police_candidates("Z9Z9Z9")==[]
