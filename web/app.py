@@ -16,7 +16,7 @@ load_dotenv(os.path.join(_ROOT, ".env"), override=True)
 
 sys.path.insert(0, _ROOT)
 
-import anthropic
+from web.openai_service import respond, output_text, AIError
 from flask import Flask, jsonify, render_template, request
 from werkzeug.middleware.proxy_fix import ProxyFix
 
@@ -44,7 +44,6 @@ if _APPINSIGHTS_CONN:
         logging.warning(f"Application Insights not loaded: {_e}")
 
 client = RepresentClient()
-ai_client = anthropic.Anthropic()
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -211,13 +210,8 @@ def classify_situation():
     system_prompt = _CLASSIFY_SYSTEM_PROMPT_TEMPLATE.format(lang_name=lang_name)
 
     try:
-        response = ai_client.messages.create(
-            model="claude-haiku-4-5-20251001",
-            max_tokens=256,
-            system=system_prompt,
-            messages=[{"role": "user", "content": text}],
-        )
-        raw = response.content[0].text.strip()
+        response = respond(system_prompt, text)
+        raw = output_text(response).strip()
         if raw.startswith("```"):
             raw = raw.split("```", 2)[1]
             if raw.startswith("json"):
@@ -240,12 +234,9 @@ def classify_situation():
     except (json.JSONDecodeError, ValueError, KeyError):
         logger.exception("AI response validation failed")
         return jsonify({"success": False, "error": "parse_error"}), 502
-    except anthropic.AuthenticationError:
-        logger.error("Anthropic API key invalid or not set")
-        return jsonify({"success": False, "error": "auth_error"}), 502
-    except anthropic.APIError:
-        logger.exception("Anthropic API error")
-        return jsonify({"success": False, "error": "ai_error"}), 502
+    except AIError as exc:
+        logger.warning("OpenAI classification unavailable: %s", exc.code)
+        return jsonify({"success": False, "error": exc.code}), 502
     except Exception:
         logger.exception("Unexpected error in classify_situation")
         return jsonify({"success": False, "error": "ai_error"}), 502
@@ -477,18 +468,16 @@ def councillor_by_coords():
 
 @app.route("/api/health")
 def health():
-    key = os.environ.get("ANTHROPIC_API_KEY", "")
-    key_set = bool(key and len(key) > 10)
-    return jsonify({
-        "status": "ok",
-        "anthropic_key_configured": key_set,
-        "key_prefix": key[:12] + "..." if key_set else "NOT SET",
-    })
+    return jsonify({"status": "ok", "openai_key_configured": bool(os.environ.get("OPENAI_API_KEY", "").strip())})
 
 
 @app.route("/api/translations")
 def translations():
     return jsonify(load_translations())
+
+
+from web.preparation import register as register_preparation
+register_preparation(app, _allow_request, _client_ip)
 
 
 if __name__ == "__main__":

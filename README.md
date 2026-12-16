@@ -41,7 +41,7 @@ Each representative card in the triage flow includes an **"Get email example"** 
 ## Tech stack
 
 - **Backend:** Python / Flask
-- **AI classifier:** Claude Haiku (Anthropic) — fast, low-cost civic situation routing
+- **AI classifier:** OpenAI Responses API — fast, low-cost civic situation routing
 - **Representative data:** Represent API by OpenNorth
 - **Frontend:** Vanilla JS, no framework dependencies
 
@@ -51,7 +51,7 @@ Each representative card in the triage flow includes an **"Get email example"** 
 
 ### Requirements
 - Python 3.10+
-- An [Anthropic API key](https://console.anthropic.com)
+- An [OpenAI API key](https://platform.openai.com/api-keys) for AI features (optional for manual emergency plan and local lookup)
 
 ### Setup
 
@@ -60,7 +60,7 @@ git clone https://github.com/antonydis/canadian-representatives-finder.git
 cd canadian-representatives-finder
 pip install -r requirements.txt
 cp .env.example .env
-# Add your ANTHROPIC_API_KEY to .env
+# Add your OPENAI_API_KEY to .env
 ```
 
 ### Start the web app
@@ -80,6 +80,10 @@ python -m src.main H2X1Y6 --json
 ```
 
 ---
+
+## Digital disruption preparedness (Quebec)
+
+Open `/preparation/numerique` for the French emergency plan, local ODHF facility directory and optional OpenAI web search. See [PREPARATION.md](PREPARATION.md) for setup and dataset limitations.
 
 ## Running tests
 

@@ -1,0 +1,6 @@
+id,name,source_type,provider,address,city,postal_code,province,csd_id,latitude,longitude,emergency_department,phone
+odhf-1.1-2392,Fort Smith Health Centre,,Northwest Territories,41 breynet street,fort smith,X0E 0P0,nt,6105001,60.003556,-111.880212,unknown,
+odhf-1.1-2393,h.h. Williams Memorial Hospital,general,Public Health Agency of Canada,3 gaetz dr,hay river,X0E 0R8,nt,6105016,60.816550,-115.779057,unknown,
+odhf-1.1-2394,Hay River Regional Health Centre,active acute hospital,Canadian Institute for Health Information,37911 mackenzie highway,hay river,X0E 0R6,nt,,,,unknown,
+odhf-1.1-2395,Inuvik Regional Hospital,,Northwest Territories,285 mackenzie rd,inuvik,X0E 0T0,nt,6101017,68.352990,-133.694525,unknown,
+odhf-1.1-2397,Stanton Territorial Hospital,general,Public Health Agency of Canada,550 byrne rd,yellowknife,X1A 2N1,nt,6106023,62.447684,-114.404500,unknown,
