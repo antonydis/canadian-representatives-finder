@@ -7,7 +7,6 @@
       ["clsc","CLSC","Nom","Adresse","Téléphone"],
       ["pharmacy","Pharmacie habituelle","Nom","Adresse","Téléphone"],
       ["police","Police (hors urgence)","Nom","Adresse","Téléphone"],
-      ["municipality","Information municipale en cas d’urgence","Nom","Adresse","Téléphone"],
       ["radio","Radio locale pour les nouvelles","Nom","Fréquence"]]},
     {title:"Mes proches",hint:"Notez les numéros de vos proches, dont une personne hors de votre région.",rows:[
       ["contact1","Proche 1","Nom","Téléphone"],["contact2","Proche 2","Nom","Téléphone"],["contact3","Proche 3","Nom","Téléphone"],["outside","Contact hors région","Nom","Ville","Téléphone"]]},
@@ -34,7 +33,6 @@
   const fieldKeys = {"Nom":"name","Adresse":"address","Téléphone":"phone","Fréquence":"frequency"};
   const inputMap=new Map(), sourceMap=new Map(),selectMap=new Map(),origins=new Map(),optionsMap=new Map();
   const publicDirectory=window.PreparationDirectory||{};
-  const allPublic=Object.values(publicDirectory).flat();
   const rowMap=new Map(groups.flatMap(g=>g.rows.map(r=>[r[0],r])));
   const onlineGroups=new Set([0,2]);
   let searchPostal="",searchCity="";
@@ -44,14 +42,16 @@
   function updateOnlineControls(){
     for(const n of [1,2]){
       byId("places-control-"+n).hidden=!placesAvailable;
-      byId("places-enabled-"+n).checked=onlinePlaces;
+      byId("places-enabled-"+n).textContent=onlinePlaces?"Saisie manuelle":"Réactiver les suggestions";
+      byId("places-enabled-"+n).setAttribute("aria-pressed",String(!onlinePlaces));
     }
   }
   const fold=v=>String(v||"").normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
   const matching=(id,query)=>{
     const q=fold(query);if(q.length<2)return [];
     const words=q.split(" "), kind=id.startsWith("meeting")?"meeting":id;
-    const local=kind==="meeting"?allPublic:(publicDirectory[kind]||[]);
+    // Meeting places are general public places, not health/police directory records.
+    const local=kind==="meeting"?[]:(publicDirectory[kind]||[]);
     const candidates=[...(optionsMap.get(id)||[]).map(o=>o.item),...local];
     const found=new Map();
     for(const item of candidates){
@@ -86,11 +86,11 @@
   for(let i=0;i<steps.length;i++)byId("progress-"+i).addEventListener("click",()=>showStep(i));
   for(let i=1;i<steps.length;i++)byId("back-"+i).addEventListener("click",()=>showStep(i-1));
   for(let i=1;i<steps.length-1;i++)byId("next-"+i).addEventListener("click",()=>showStep(i+1));
-  byId("skip-location").addEventListener("click",()=>showStep(1));
+  byId("skip-location").addEventListener("click",()=>{onlinePlaces=false;updateOnlineControls();showStep(1);});
   byId("change-location").addEventListener("click",()=>showStep(0));
   byId("review-services").addEventListener("click",()=>showStep(1));
-  for(const n of [1,2])byId("places-enabled-"+n).addEventListener("change",()=>{
-    onlinePlaces=byId("places-enabled-"+n).checked;
+  for(const n of [1,2])byId("places-enabled-"+n).addEventListener("click",()=>{
+    onlinePlaces=!onlinePlaces;
     dismissSuggestions();updateOnlineControls();
   });
   updateOnlineControls();
@@ -123,7 +123,7 @@
     }catch{}
   }
   function attachAutocomplete(id,input,label,wrap){
-    if(!["hospital","clsc","police","pharmacy","municipality","meeting1","meeting2"].includes(id)||!["Nom","Adresse"].includes(label))return;
+    if(!["hospital","clsc","police","pharmacy","meeting1","meeting2"].includes(id)||!["Nom","Adresse"].includes(label))return;
     const panel=el("div","","autocomplete-panel");panel.hidden=true;
     const list=el("div","","place-results");list.id=input.id+"-list";list.setAttribute("role","listbox");list.setAttribute("aria-label","Lieux proposés");
     const status=el("div","","autocomplete-status");status.setAttribute("role","status");
@@ -184,8 +184,8 @@
           if(!res.ok)throw Error();
           const data=await res.json();if(current!==version)return;
           remote=Array.isArray(data.places)?data.places:[];
-          render(local.length||remote.length?"":"Aucun lieu trouvé. Vous pouvez continuer la saisie.");
-        }catch{if(current===version)render("Recherche en ligne indisponible. Vous pouvez continuer la saisie.");}
+          render(local.length||remote.length?"":"Aucun résultat. Votre saisie sera conservée.");
+        }catch{if(current===version)render("Recherche indisponible. Votre saisie sera conservée.");}
       },750);
     });
     input.addEventListener("keydown",e=>{
@@ -205,7 +205,6 @@
   for(const [i,g] of groups.entries()){
     if(!onlineGroups.has(i))continue;
     const section=el("div","","group");
-    if(i===2)section.append(el("p",g.hint,"hint"));
     for(const [id,title,...labels] of g.rows){
       const f=el("fieldset"); f.append(el("legend",title));const fields=el("div","","fields");
       if(["hospital","clsc","police"].includes(id)){
@@ -267,20 +266,20 @@
     if(origins.size&&!window.confirm("Actualiser les suggestions de recherche ? Vos champs modifiés ou remplis à la main seront conservés."))return;
     searchButton.disabled=true;status.textContent="Recherche des services à proximité…";
     try{
-      const response=await fetch("/api/preparation/services",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({postal_code:postal,local_only:byId("local-only").checked})});
+      const response=await fetch("/api/preparation/services",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({postal_code:postal})});
       if(!response.ok)throw new Error("lookup");
       const data=await response.json(),services=data.services||{},candidates=data.candidates||{};
       searchPostal=postal;searchCity=typeof data.city==="string"?data.city:"";
-      dismissSuggestions();placesAvailable=Boolean(data.places_enabled);updateOnlineControls();
+      dismissSuggestions();if(!placesAvailable)onlinePlaces=true;placesAvailable=Boolean(data.places_enabled);updateOnlineControls();
       // Replace only untouched previous suggestions; a manually edited service stays intact.
       for(const [id,previous] of origins){
-        if(previous.edited)continue;
+        if(previous.edited||id.startsWith("meeting"))continue;
         for(const [key,val] of previous.entries)if(inputMap.get(key).value===val)inputMap.get(key).value="";
         sourceMap.get(id).textContent="";origins.delete(id);
       }
       for(const kind of selectMap.keys())fillChoices(kind,candidates[kind],services[kind]);
       // Services default to the closest public directory option; manual edits are preserved.
-      for(const id of ["pharmacy","municipality","radio"]){if(services[id])applySuggestion(id,services[id],false);}
+      for(const id of ["pharmacy","radio"]){if(services[id])applySuggestion(id,services[id],false);}
       locationLabel=postal.slice(0,3)+" "+postal.slice(3);
       byId("location-summary").textContent=locationLabel;
       const distanceNote=data.location_status==="postal_centroid"?"Distances estimées à vol d’oiseau depuis le centre du code postal.":"Coordonnées du code postal indisponibles : pistes du secteur, sans distance calculée.";
@@ -292,22 +291,20 @@
     finally{searchButton.disabled=false;}
   });
   showStep(0,false);
-  function documentData(blank){
+  function documentData(){
     return groups.map(g=>({title:g.title,hint:g.hint,rows:g.rows.map(([id,title,...labels])=>({
-      title,fields:labels.map((label,j)=>({label,value:blank?"":(inputMap.get(id+"-"+j)?.value.trim()||"")})),
-      source:!blank&&origins.has(id)&&(!origins.get(id).edited||origins.get(id).source==="https://www.geoapify.com/")&&origins.get(id).source?(origins.get(id).source==="https://www.geoapify.com/"?"Geoapify, © OpenStreetMap (openstreetmap.org/copyright)":new URL(origins.get(id).source).hostname):""
+      title,fields:labels.map((label,j)=>({label,value:inputMap.get(id+"-"+j)?.value.trim()||""})),
+      source:origins.has(id)&&(!origins.get(id).edited||origins.get(id).source==="https://www.geoapify.com/")&&origins.get(id).source?(origins.get(id).source==="https://www.geoapify.com/"?"Geoapify, © OpenStreetMap (openstreetmap.org/copyright)":new URL(origins.get(id).source).hostname):""
     }))}));
   }
-  function download(mobile,blank){
+  function download(){
     try{
-      const bytes=P.build(documentData(blank),numbers,mobile);
+      const bytes=P.build(documentData(),numbers);
       const url=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));
-      const a=el("a");a.href=url;a.download="infocivic-plan-urgence-"+(blank?"vierge":mobile?"mobile":"impression")+".pdf";document.body.append(a);a.click();a.remove();
+      const a=el("a");a.href=url;a.download="infocivic-plan-urgence.pdf";document.body.append(a);a.click();a.remove();
       setTimeout(()=>URL.revokeObjectURL(url),30000);
       document.getElementById("download-status").textContent="PDF généré. Enregistrez-le sur votre appareil et vérifiez son ouverture hors ligne.";
     }catch{document.getElementById("download-status").textContent="Impossible de créer le PDF. Réessayez avec des champs plus courts.";}
   }
-  document.getElementById("mobile").addEventListener("click",()=>download(true,false));
-  document.getElementById("print").addEventListener("click",()=>download(false,false));
-  document.getElementById("blank").addEventListener("click",()=>download(false,true));
+  document.getElementById("print").addEventListener("click",download);
 })();

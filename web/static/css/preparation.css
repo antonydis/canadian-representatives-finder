@@ -19,9 +19,8 @@
 .numbers-details{border-top:1px solid var(--line);padding-top:18px}.numbers-details h3{margin:0;font-size:1.03rem;color:var(--navy)}.suggestion-choice select{font-weight:600}.field input[list]{padding-right:10px}.progress-nav button{overflow-wrap:anywhere}
 
 .field{position:relative}
-.places-control{margin:12px 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:#f6f8fa}
-.places-control .local-choice{margin:0 0 4px;font-weight:600}
-.places-control p{margin:0;padding-left:26px}
+.places-control{display:flex;gap:6px;align-items:center;justify-content:flex-end;margin:2px 0 8px;font-size:.83rem;color:var(--muted)}
+.text-button{font:inherit;color:#205680;text-decoration:underline;text-underline-offset:3px;min-height:32px;padding:2px 0;border:0;border-radius:0;background:none}
 .autocomplete-panel{position:absolute;z-index:20;top:100%;left:0;width:max(100%,280px);max-width:calc(100vw - 60px);background:#fff;border:1px solid #aab8c4;border-radius:7px;box-shadow:0 6px 18px #26374a24;overflow:hidden;margin-top:4px}
 .place-results{max-height:270px;overflow-y:auto;overscroll-behavior:contain}
 .place-result{cursor:pointer;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);font-size:.85rem;display:grid;gap:2px}
@@ -31,3 +30,5 @@
 .autocomplete-status:empty{display:none}
 .autocomplete-attribution{border-top:1px solid var(--line);background:#f8fafb}
 @media(max-width:650px){.autocomplete-panel{width:100%;max-width:100%}.place-result{min-height:44px}}
+
+.brand{position:relative;padding-bottom:7px}.brand::after{content:"";position:absolute;left:0;bottom:0;width:74px;height:4px;background:#cc0000;border-radius:2px}

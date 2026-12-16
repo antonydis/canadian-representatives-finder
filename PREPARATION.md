@@ -1,4 +1,4 @@
-# InfoCivic — Crises numériques v1.3
+# InfoCivic - Crises numériques v1.4
 
 Routes: /preparation and /preparation/numerique. French, Quebec only. No articles yet.
 
@@ -19,7 +19,7 @@ Use the existing encrypted `OPENAI_API_KEY` Worker secret. Optional
 civic classifier. The API uses the Responses API with web search, maximum 3 hosted
 tool calls, `store:false`, and a 55-second timeout. Local lookup/PDFs work without
 the secret. The only user data sent to OpenAI is the requested postal code, along
-with public reference candidates. The personal form stays in the browser. Optional lookup also sends the full postal code to OpenNorth Represent to obtain a centroid; some public police facility postcodes may be looked up for coordinates. The privacy page documents this flow.
+with public reference candidates. Besides optional public-place lookup described below, the personal form stays in the browser. Optional lookup also sends the full postal code to OpenNorth Represent to obtain a centroid; some public police facility postcodes may be looked up for coordinates. The privacy page documents this flow.
 
 Two independent Worker rate-limiter bindings, PREP_USER_LIMIT and PREP_GLOBAL_LIMIT,
 guard paid requests; fail closed to local lookup when absent or unavailable.
@@ -51,8 +51,8 @@ The Quebec police directory adds 268 public directory records; see data/public-s
 3. If lookup fails or lacks evidence, show historical data and preserve manual completion.
    Do not save AI outputs automatically to the permanent directory.
 4. Four optional steps: location, public services, meeting places, and download. Contacts, financial information, medical needs and document locations are not collected in the website form and remain blank in the PDF.
-   Data fields are editable; previous/next navigation preserves in-memory entries. Blank PDF is two Letter pages; long content can create more pages.
-   Mobile PDF uses larger text. PDF supports French WinAnsi characters; unsupported characters
+   Data fields are editable; previous/next navigation preserves in-memory entries. One branded Letter PDF is suitable for two-sided printing and offline use; long content can create more pages.
+   No separate mobile file. PDF supports French WinAnsi characters; unsupported characters
    are replaced. Do not enter account numbers, passwords or recovery codes.
 
 ## Tests and release gating
@@ -82,8 +82,8 @@ verify emergency-department and phone data, then prioritize validated local data
 
 ## Optional public-place autocomplete
 
-The public directory index is generated at build time. The name/address dropdown
-searches local public records on-device. It does not transmit typing.
+The public directory index is generated at build time. The name/address dropdown for essential services
+searches relevant local records on-device, without transmitting typing to the local directory. Meeting-place suggestions use Geoapify rather than the health/police directory.
 
 To enable additional public places/address search, create a free Geoapify project
 (https://myprojects.geoapify.com/) and add the encrypted **GEOAPIFY_API_KEY** to
@@ -91,8 +91,8 @@ the infocivic Cloudflare Worker production environment. Do not include it in Git
 The availability flag is returned after postal lookup when the key and both rate
 limit bindings are present. Public-place name and address fields use a shared
 inline dropdown; local results are immediate and Geoapify results follow after
-750 ms. Online autocomplete is enabled by default when configured, with a prominent
-synchronized off switch on both steps. Only the typed public-place query and
+750 ms. Online autocomplete is enabled by default when configured, with a compact
+synchronized manual-entry control on both steps. Only the typed public-place query and
 optional municipality reach Geoapify. Turning it off cancels pending requests. A selected public place ID can retrieve the
 published phone number, when present. No confidential plan fields are accepted.
 The search is debounced, rate-limited (12 per IP/minute, 40 per Cloudflare location),
@@ -105,5 +105,4 @@ Radio: default ICI Première Grand Montréal 95,1 FM for Montréal/Laval postal 
 Sources: Radio-Canada frequency directory (https://assistance.radio-canada.ca/hc/fr/articles/6422872178964-Quelles-sont-les-fr%C3%A9quences-d-ICI-PREMI%C3%88RE)
 and CRTC report (https://crtc.gc.ca/eng/publications/reports/rp120309a.htm).
 Reception is not guaranteed; other regions use optional sourced web lookup.
-No alternate station field. Municipal information means official municipal contact
-for instructions during an emergency, not an assumed shelter.
+No alternate or municipal-service field; the general 311 entry remains among useful numbers.
