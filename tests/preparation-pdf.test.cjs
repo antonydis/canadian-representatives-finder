@@ -58,7 +58,7 @@ require("../web/static/js/preparation.js");
     return {ok:true,json:async()=>({places:[{name:"Pharmacie Exemple",address:"123 rue Exemple, Laval",phone:"",place_id:"a".repeat(56),source:"https://www.geoapify.com/"}]})};
   }
   assert.equal(url,"/api/preparation/services");
-  assert.deepEqual(JSON.parse(opts.body),{postal_code:"H7N1A1"});
+  assert.deepEqual(JSON.parse(opts.body),{postal_code:"H7N1A1",local_only:true});
   return {ok:true,json:async()=>({location_status:"postal_centroid",places_enabled:true,city:"Laval",candidates:{hospital:[candidate,{...candidate,name:"Hôpital B",address:"Adresse B",phone:"514 555-1234",distance_km:3}],power:[{name:"Hydro-Québec",phone:"1 800 790-2424",source:"https://pannes.hydroquebec.com/pannes/en-cas-de-panne/"}]},services:{}})};
  };
  await byId("lookup").handlers.submit({preventDefault(){}});

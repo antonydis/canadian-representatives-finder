@@ -1,4 +1,4 @@
-# InfoCivic - Crises numériques v1.5
+# InfoCivic - Crises numériques | Product v1.1
 
 Routes: /preparation and /preparation/numerique. French, Quebec only. No articles yet.
 
@@ -16,7 +16,7 @@ npm run dev
 
 Use the existing encrypted `OPENAI_API_KEY` Worker secret. Optional
 `OPENAI_SEARCH_MODEL` defaults to `gpt-6-luna`; it is separate from the existing
-civic classifier. The API uses the Responses API with web search, maximum 3 hosted
+civic classifier. The API uses the Responses API with web search, maximum 2 hosted
 tool calls, `store:false`, and a 55-second timeout. Local lookup/PDFs work without
 the secret. The only user data sent to OpenAI is the requested postal code, along
 with public reference candidates. Besides optional public-place lookup described below, the personal form stays in the browser. Optional lookup also sends the full postal code to OpenNorth Represent to obtain a centroid; some public police facility postcodes may be looked up for coordinates. The privacy page documents this flow.
@@ -29,26 +29,28 @@ Cloudflare Workers Builds uses `npm run deploy`, which runs checks and tests fir
 
 ## Data-first lookup
 
-The repository contains the normalized historical ODHF v1.1 directory:
+The historical ODHF v1.1 archive is retained for provenance but not used as the current Quebec directory:
 1,140 hospital records (all Canada), including 349 Quebec; 464 Quebec CLSC mission records.
 See `data/healthcare/odhf/v1.1/README.md` for source, limitations, license, and manifest.
 
-The Quebec police directory adds 268 public directory records; see data/public-safety/qc/README.md. These contacts are listed separately and do not establish jurisdiction.
+The current Quebec directory joins M02 (2026-12-07) and the official emergency snapshot (2026-12-16), yielding 117 automatic matches, 3 individually verified supplements and 511 CLSC mission installations. See data/healthcare/qc-current/README.md. Phone coverage is partial; missing numbers stay blank.
+
+The historical Quebec police directory adds 268 public directory records, with official Laval reception-office replacements and four city-wide official contacts; see data/public-safety/qc/README.md. These contacts are listed separately and do not establish jurisdiction.
 
 1. Optional search retrieves the centroid of the full postal code from OpenNorth Represent.
    Hospital and CLSC options are ranked by Haversine straight-line distance (not road distance),
-   with at most two historical candidates per category. If the centroid is unavailable,
+   with at most two current candidates per category. If the centroid is unavailable,
    same-sector candidates are shown without distance. Police candidates are restricted to
    the postal sector or municipality; missing facility coordinates may be estimated by up to
    four public station postal-code lookups, subject to a separate geocoding rate limit.
    Incomplete police coordinates prevent a guarantee of nearest station or jurisdiction.
-   The first nearby candidate is selected by default; it is editable and replaceable. Historical records do not establish emergency departments or police jurisdiction. The user must verify them.
-2. OpenAI search uses these public candidates as hints and searches current official sources.
+   The first nearby candidate is selected by default; it is editable and replaceable. A listed emergency does not establish current availability or suitability; police proximity does not establish jurisdiction. The user must verify them.
+2. Initial lookup uses local data and public postal geocoding only. The optional missing-coordinates button uses OpenAI search with public hints and two hosted-tool calls, separately from default lookup.
    Only results with exact API-returned URL citations or search-source metadata (and official Quebec health host for hospital/CLSC)
    may prefill fields. A hospital must be explicitly reported as having an emergency department
    by the model. OpenAI citations and consulted URLs do not confirm the content independently: the application
    cannot guarantee the facts, service status, or jurisdiction. Every suggestion must be reviewed.
-3. If lookup fails or lacks evidence, show historical data and preserve manual completion.
+3. If lookup fails or lacks evidence, show available local data and preserve manual completion.
    Do not save AI outputs automatically to the permanent directory.
 4. Five optional steps: location, public services, meeting places, offline completion guide, and download. Contacts, personal financial information and medical needs are not collected in the website form and remain blank in the PDF. Page one contains the sections to complete by hand; page two contains public service contacts and useful numbers. The electricity provider is suggested from a curated directory using the municipality returned by postal lookup; the nine municipal networks and cooperative are included. The provider and outage number are editable and the utility coverage must be checked against the user’s bill. The useful-number list reflects the selected provider.
    Data fields are editable; previous/next navigation preserves in-memory entries. One branded Letter PDF is suitable for two-sided printing and offline use; long content can create more pages.
@@ -77,8 +79,7 @@ The Quebec police directory adds 268 public directory records; see data/public-s
 - https://antifraudcentre-centreantifraude.ca/
 - https://www.cyber.gc.ca/fr/contactez-centre-cybersecurite
 
-Next: join Quebec M02 installations and capacities/services by official identifier;
-verify emergency-department and phone data, then prioritize validated local data over AI.
+Next: expand official facility telephone coverage and police jurisdiction coverage; schedule reviewed snapshots after validation. No automatic saving of AI output.
 
 ## Optional public-place autocomplete
 
@@ -101,7 +102,7 @@ is shared, not guaranteed by per-location Worker limits. Use Geoapify attributio
 and OpenStreetMap contributor attribution in both webpage and generated PDF.
 Test live with a valid production key; mocked tests do not establish live availability.
 
-Radio: default ICI Première Grand Montréal 95,1 FM for Montréal/Laval postal areas.
+Radio: city-specific ICI Première candidates for Montréal/Laval, Québec, Sherbrooke, Trois-Rivières, Saguenay, Gatineau and Rimouski.
 Sources: Radio-Canada frequency directory (https://assistance.radio-canada.ca/hc/fr/articles/6422872178964-Quelles-sont-les-fr%C3%A9quences-d-ICI-PREMI%C3%88RE)
 and CRTC report (https://crtc.gc.ca/eng/publications/reports/rp120309a.htm).
 Reception is not guaranteed; other regions use optional sourced web lookup.

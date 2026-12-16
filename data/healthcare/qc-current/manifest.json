@@ -1,0 +1,33 @@
+{
+  "sources": {
+    "installations": "https://www.donneesquebec.ca/recherche/dataset/fichiers-cartographiques-m02-des-installations-et-etablissements",
+    "emergencies": "https://www.donneesquebec.ca/recherche/dataset/fichier-horaire-des-donnees-de-la-situation-a-l-urgence"
+  },
+  "licence": "CC BY 4.0",
+  "m02_date": "2026-12-07",
+  "emergency_snapshot": "2026-12-16T17:50",
+  "counts": {
+    "installations": 1594,
+    "emergencies": 117,
+    "clsc": 511,
+    "unmatched": 3
+  },
+  "unmatched": [
+    {
+      "name": "HÔPITAL SANTA CABRINI",
+      "permit": "12420774"
+    },
+    {
+      "name": "HÔPITAL GÉNÉRAL JUIF",
+      "permit": "12685608"
+    },
+    {
+      "name": "CENTRE HOSPITALIER DE ST. MARY",
+      "permit": "12745725"
+    }
+  ],
+  "input_sha256": {
+    "m02": "8cefa4b717ccfde7df0192d8985c4b7e7330b4935e137a5681eb696be58a3e60",
+    "emergency": "432668ed5731021e9a507a690e00ce64e455cd69ee8f9fa5f9290967ee3907f7"
+  }
+}

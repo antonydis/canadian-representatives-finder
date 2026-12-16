@@ -58,3 +58,7 @@
 .power-review .hint{margin:5px 0 10px}
 .power-review fieldset{background:white;margin:0}
 @media(max-width:650px){.paper-preview{padding:15px 12px}.paper-preview-header{align-items:flex-start;flex-direction:column;gap:6px}.paper-page{text-align:left}.paper-columns{grid-template-columns:1fr;gap:14px}.paper-preview-header h3{font-size:1.12rem}.paper-field-label{flex-shrink:1}.power-review{padding:12px}}
+
+.enrich-services{border-top:1px solid var(--line);padding-top:16px;margin-top:20px}
+.enrich-services .hint{margin:8px 0 0}
+@media(max-width:650px){.step-actions{position:sticky;bottom:0;z-index:5;background:white;padding:12px 0 max(12px,env(safe-area-inset-bottom));box-shadow:0 -5px 8px #fff9}.paper-row{padding:4px 0 6px}.paper-field{margin:3px 0;font-size:.82rem}.paper-preview{margin-top:14px}.enrich-services button{width:100%}}

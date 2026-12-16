@@ -1,4 +1,5 @@
 import {placesConfigured} from "./preparation-places.js";
+import {localRadio,policeContact} from "./preparation-local.js";
 import {powerCandidates} from "./preparation-power.js";
 /** Quebec disruption planning. Only the postal code and public directory hints leave this endpoint. */
 const HEALTH_SOURCE="https://www.statcan.gc.ca/en/lode/databases/odhf";
@@ -41,7 +42,7 @@ export function localCandidates(postal,directory,location=null,policePoints=new 
  for(const kind of ["hospital","clsc"]){
   const ranked=[];
   for(const r of directory[kind]){
-   if(kind==="hospital"&&!plausibleHospital(r))continue;
+   if(kind==="hospital"&&(r.emergency_department==="listed"?/cardiologie|sainte.justine|enfants|children|pediatr/.test(fold(r.name)):!plausibleHospital(r)))continue;
    const xy=coords(r),km=center&&xy?distance(center,xy):null;
    if(km===null&&!same(r))continue;
    if(km!==null&&km>50)continue;
@@ -50,13 +51,13 @@ export function localCandidates(postal,directory,location=null,policePoints=new 
   const seen=new Set();out[kind]=[];
   for(const {r,km} of ranked.sort((a,b)=>(a.km??Infinity)-(b.km??Infinity)||a.r.name.localeCompare(b.r.name,"fr"))){
    const key=fold(r.name)+"|"+code(r);if(seen.has(key))continue;seen.add(key);
-   out[kind].push({id:r.id,name:r.name,address:[r.address,r.city,r.postal_code].filter(Boolean).join(", "),source_type:r.source_type,source:HEALTH_SOURCE,data_year:2020,emergency_department:"unknown",phone:"",postal_code:r.postal_code,distance_km:roundKm(km),match:km===null?"secteur postal":"distance à vol d’oiseau"});
+   out[kind].push({id:r.id,name:r.name,address:[r.address,r.city,r.postal_code].filter(Boolean).join(", "),source_type:r.source_type,source:r.phone_source||r.source||HEALTH_SOURCE,data_year:r.updated?Number(r.updated.slice(0,4)):2020,emergency_department:r.emergency_department||"unknown",phone:r.phone||"",postal_code:r.postal_code,distance_km:roundKm(km),match:km===null?"secteur postal":"distance à vol d’oiseau"});
    if(out[kind].length>=limit)break;
   }
  }
  out.police=relevantPolice(postal,directory,location).map((r,rank)=>{
    const xy=coords(r)||policePoints.get(code(r)),km=center&&xy?distance(center,xy):null;
-   return {rank,km,item:{name:r.name,address:[r.address,r.city,r.postal_code].filter(Boolean).join(", "),postal_code:r.postal_code,source_type:r.source_type,source:POLICE_SOURCE,phone:r.phone,distance_km:roundKm(km),match:km===null?(same(r)?"secteur postal":"municipalité estimée"):"distance à vol d’oiseau",jurisdiction:"unknown",data_year:null}};
+   return {rank,km,item:{name:r.name,address:[r.address,r.city,r.postal_code].filter(Boolean).join(", "),postal_code:r.postal_code,source_type:r.source_type,source:r.source||POLICE_SOURCE,phone:r.phone,distance_km:roundKm(km),match:km===null?(same(r)?"secteur postal":"municipalité estimée"):"distance à vol d’oiseau",jurisdiction:"unknown",data_year:null}};
  }).sort((a,b)=>(a.km??Infinity)-(b.km??Infinity)||a.rank-b.rank).slice(0,limit).map(x=>x.item);
  return out;
 }
@@ -87,14 +88,6 @@ async function locateDirectory(postal,directory,env,fetcher,ip){
   }));
  }catch{}
  return {location,policePoints};
-}
-// Radio-Canada's news service is a preferred terrestrial station. This verified
-// Montréal/Laval preset is not extrapolated to other regions or used as a coverage guarantee.
-const RADIO_SOURCE="https://assistance.radio-canada.ca/hc/fr/articles/6422872178964-Quelles-sont-les-fr%C3%A9quences-d-ICI-PREMI%C3%88RE";
-function localRadio(postal,location){
- const city=cityKey(location?.city);
- if(city==="montreal"||city==="laval"||(!city&&/^H[1-9]/.test(postal)))return {radio:{name:"ICI Première (Grand Montréal)",frequency:"95,1 FM",source:RADIO_SOURCE,verification:"review_required"}};
- return {};
 }
 const PROMPT=`Tu recherches des services publics de préparation aux perturbations numériques au Québec.
 Utilise web_search et consulte les sites officiels. Les répertoires publics de référence (ODHF 2020 et police, date inconnue) sont historiques, non vérifiés et incomplets. La proximité ne confirme pas la juridiction policière.
@@ -156,7 +149,8 @@ export async function preparationServices(request,env,directory,fetcher=fetch){
  const location_status=location?"postal_centroid":"postal_sector";
  const places_enabled=placesConfigured(env),city=location?.city||"";
  candidates.power=powerCandidates(city);
- const publicServices=localRadio(postal,location);
+ const publicServices=localRadio(city);
+ const police=policeContact(city);if(police)candidates.police=[police,...candidates.police].slice(0,2);
  const fallback=()=>respond({services:publicServices,candidates,location_status,places_enabled,city,search_status:"lookup_unavailable"});
  if(data.local_only)return respond({services:publicServices,candidates,location_status,places_enabled,city,search_status:"local_only"});
  if(!env.OPENAI_API_KEY||!env.PREP_USER_LIMIT||!env.PREP_GLOBAL_LIMIT)return fallback();
@@ -165,7 +159,7 @@ export async function preparationServices(request,env,directory,fetcher=fetch){
   if(limits.some(x=>!x.success))return fallback();
   const publicHints=Object.fromEntries(Object.entries(candidates).filter(([k])=>k!=="power").map(([k,v])=>[k,v.map(r=>({name:r.name,postal_code:r.postal_code,source_type:r.source_type,distance_km:r.distance_km}))]));
   const model=env.OPENAI_SEARCH_MODEL||"gpt-6-luna";
-  const payload={model,instructions:PROMPT,input:"Code postal québécois : "+postal.slice(0,3)+" "+postal.slice(3)+"\nPistes des répertoires publics : "+JSON.stringify(publicHints),store:false,tools:[{type:"web_search"}],tool_choice:"required",include:["web_search_call.action.sources"],text:{format:SEARCH_FORMAT},max_tool_calls:3,max_output_tokens:3500};
+  const payload={model,instructions:PROMPT,input:"Code postal québécois : "+postal.slice(0,3)+" "+postal.slice(3)+"\nPistes des répertoires publics : "+JSON.stringify(publicHints),store:false,tools:[{type:"web_search"}],tool_choice:"required",include:["web_search_call.action.sources"],text:{format:SEARCH_FORMAT},max_tool_calls:2,max_output_tokens:2000};
   if(model.startsWith("gpt-6-luna"))payload.reasoning={effort:"low"};
   const res=await fetcher("https://api.openai.com/v1/responses",{method:"POST",headers:{authorization:"Bearer "+env.OPENAI_API_KEY,"content-type":"application/json"},body:JSON.stringify(payload),signal:AbortSignal.timeout(55000)});
   if(!res.ok)return fallback();

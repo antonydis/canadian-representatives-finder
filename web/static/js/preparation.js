@@ -33,7 +33,7 @@
   const publicDirectory=window.PreparationDirectory||{};
   const rowMap=new Map(groups.flatMap(g=>g.rows.map(r=>[r[0],r])));
   const onlineGroups=new Set([0,2,4]);
-  let searchPostal="",searchCity="";
+  let searchPostal="",searchCity="",lookupVersion=0;
   let placesAvailable=false,onlinePlaces=true;
   const autocompleteClosers=[];
   const dismissSuggestions=()=>autocompleteClosers.forEach(close=>close());
@@ -76,6 +76,7 @@
       if(i===n)btn.setAttribute("aria-current","step");else btn.removeAttribute("aria-current");
     }
     if(n===3)renderManualPreview();
+    if(n===1)byId("enrich-services").hidden=!searchPostal;
     if(n===4){
       renderNumbers();
       const count=[...inputMap.values()].filter(input=>input.value.trim()).length;
@@ -257,10 +258,10 @@
   const form=byId("lookup"),status=byId("lookup-status"),searchButton=byId("lookup-button");
   function fillChoices(kind,items,ai){
     const entry=selectMap.get(kind);if(!entry)return;
-    const choices=(items||[]).slice(0,2).map(item=>({item,historical:true}));
+    const choices=(items||[]).slice(0,2).map(item=>({item,historical:!item.data_year||item.data_year<2026}));
     if(ai){
       const same=choices.find(c=>fold(c.item.name)===fold(ai.name)&&fold(c.item.address)===fold(ai.address));
-      if(same){same.item={...same.item,phone:ai.phone||same.item.phone,source:ai.source};same.historical=false;}
+      if(same){if(!same.item.phone&&ai.phone)same.item={...same.item,phone:ai.phone,source:ai.source};same.historical=false;}
       else choices.push({item:ai,historical:false});
     }
     optionsMap.set(kind,choices);
@@ -280,12 +281,13 @@
       status.textContent="Entrez un code postal valide du Québec (ex. H7N 1A1).";return;
     }
     if(origins.size&&!window.confirm("Actualiser les suggestions de recherche ? Vos champs modifiés ou remplis à la main seront conservés."))return;
-    searchButton.disabled=true;status.textContent="Recherche des services à proximité…";
+    searchButton.disabled=true;const version=++lookupVersion;status.textContent="Recherche des services à proximité…";
     try{
-      const response=await fetch("/api/preparation/services",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({postal_code:postal})});
+      const response=await fetch("/api/preparation/services",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({postal_code:postal,local_only:true})});
       if(!response.ok)throw new Error("lookup");
       const data=await response.json(),services=data.services||{},candidates=data.candidates||{};
-      searchPostal=postal;searchCity=typeof data.city==="string"?data.city:"";
+      if(version!==lookupVersion)return;
+      searchPostal=postal;byId("enrich-status").textContent="";byId("enrich-services").hidden=false;searchCity=typeof data.city==="string"?data.city:"";
       dismissSuggestions();if(!placesAvailable)onlinePlaces=true;placesAvailable=Boolean(data.places_enabled);updateOnlineControls();
       // Replace only untouched previous suggestions; a manually edited service stays intact.
       for(const [id,previous] of origins){
@@ -306,6 +308,39 @@
       else if(currentStep===3)renderManualPreview();
     }catch{status.textContent="La recherche est indisponible. Vous pouvez toujours remplir et télécharger votre plan à la main.";}
     finally{searchButton.disabled=false;}
+  });
+  byId("enrich-button").addEventListener("click",async()=>{
+    if(!searchPostal)return;
+    const button=byId("enrich-button"),note=byId("enrich-status"),version=lookupVersion;
+    button.disabled=true;note.textContent="Recherche en cours…";
+    try{
+      const res=await fetch("/api/preparation/services",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({postal_code:searchPostal})});
+      if(!res.ok)throw Error();
+      const data=await res.json();if(version!==lookupVersion)return;
+      let count=0;
+      for(const [kind,item] of Object.entries(data.services||{})){
+        const origin=origins.get(kind),fields=rowMap.get(kind)?.slice(2);
+        if(!fields||origin?.edited)continue;
+        const existing=inputMap.get(kind+"-0")?.value.trim();
+        if(!existing){if(applySuggestion(kind,item,false))count++;continue;}
+        // Append verified-source AI alternatives; do not overwrite an existing selection.
+        if(selectMap.has(kind)){
+          const list=optionsMap.get(kind)||[];
+          if(!list.some(x=>fold(x.item.name)===fold(item.name)&&fold(x.item.address)===fold(item.address))){
+            list.push({item,historical:false});optionsMap.set(kind,list);
+            const option=el("option",item.name+" (autre suggestion)");option.value=String(list.length-1);
+            selectMap.get(kind).select.append(option);selectMap.get(kind).choice.hidden=false;count++;
+          }else if(fold(existing)===fold(item.name)&&fields.includes("Téléphone")){
+            const index=fields.indexOf("Téléphone"),address=inputMap.get(kind+"-1")?.value.trim(),phone=inputMap.get(kind+"-"+index);
+            if(phone&&!phone.value&&item.phone&&fold(address)===fold(item.address)){
+              phone.value=item.phone;showSource(kind,item);if(origin){origin.source=item.source;origin.entries=origin.entries.map(([k,v])=>[k,k===kind+"-"+index?item.phone:v]);}count++;
+            }
+          }
+        }
+      }
+      note.textContent=count?"Suggestions ajoutées. Vérifiez les renseignements avant de continuer.":"Aucune autre coordonnée trouvée. Vous pouvez compléter le plan à la main.";
+    }catch{note.textContent="Recherche indisponible. Vous pouvez continuer sans celle-ci.";}
+    finally{button.disabled=false;}
   });
   showStep(0,false);
   function documentData(){

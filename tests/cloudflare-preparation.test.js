@@ -12,12 +12,12 @@ const source="https://www.quebec.ca/sante/hopital";
 const validRow={type:"hospital",name:"Hôpital Exemple",address:"1 rue Exemple",phone:"514 555-1234",source,emergency_department:true};
 const apiResponse=(row,url=source)=>({status:"completed",output:[{type:"web_search_call",status:"completed"},{type:"message",content:[{type:"output_text",text:JSON.stringify([row]),annotations:[{type:"url_citation",url}]}]}]});
 test("directory: health candidates and police jurisdictions remain unverified",()=>{
- assert.equal(directory.hospital.length,349);assert.equal(directory.clsc.length,464);assert.equal(directory.police.length,268);
+ assert.equal(directory.hospital.length,120);assert.equal(directory.clsc.length,511);assert.ok(directory.police.length>250);
  assert.ok(directory.police.every(r=>!Object.hasOwn(r,"prenom")&&!Object.hasOwn(r,"nom")));
  const results=localCandidates(postal,directory);
  assert.ok(results.police.some(r=>r.name.includes("Laval")));
  assert.ok(results.police.every(r=>r.jurisdiction==="unknown"));
- for(const kind of ["hospital","clsc"])assert.ok(results[kind].every(r=>r.data_year===2020&&r.emergency_department==="unknown"&&!r.phone));
+ for(const kind of ["hospital","clsc"])assert.ok(results[kind].every(r=>r.data_year===2026&&(kind==="hospital"?r.emergency_department==="listed":r.emergency_department==="unknown")));
  assert.deepEqual(localCandidates("Z9Z9Z9",directory),{hospital:[],clsc:[],police:[]});
 });
 test("AI accepts exact URL citation from official health source and confirmed emergency only",()=>{
@@ -31,13 +31,13 @@ test("manual/local route works without OpenAI and never sends private plan field
  const cannotFetch=()=>{throw Error("no network expected");};
  const res=await preparationServices(request({postal_code:postal,local_only:true}),{},directory,cannotFetch);
  const local=await res.json();
- assert.equal(local.search_status,"local_only");assert.ok(local.candidates.police.length);assert.equal(local.services.radio.frequency,"95,1 FM");
+ assert.equal(local.search_status,"local_only");assert.ok(local.candidates.police.length);assert.equal(local.services.radio,undefined);
  const privateData=await preparationServices(request({postal_code:postal,contact:"Confidential"}),{},directory,cannotFetch);
  assert.equal(privateData.status,400);
  assert.equal((await preparationServices(request({postal_code:"M5V1A1"}),{},directory,cannotFetch)).status,400);
 });
 test("AI cannot call API without key and both rate limit bindings; allowed request uses bounded web search",async()=>{
- let calls=0;const fakeFetch=async(url,opts)=>{calls++;assert.equal(url,"https://api.openai.com/v1/responses");const p=JSON.parse(opts.body);assert.equal(p.model,"gpt-6-luna");assert.equal(p.store,false);assert.equal(p.max_tool_calls,3);assert.deepEqual(p.tools,[{type:"web_search"}]);assert.equal(p.tool_choice,"required");assert.deepEqual(p.include,["web_search_call.action.sources"]);assert.equal(p.text.format.type,"json_schema");return Response.json(apiResponse(validRow));};
+ let calls=0;const fakeFetch=async(url,opts)=>{calls++;assert.equal(url,"https://api.openai.com/v1/responses");const p=JSON.parse(opts.body);assert.equal(p.model,"gpt-6-luna");assert.equal(p.store,false);assert.equal(p.max_tool_calls,2);assert.deepEqual(p.tools,[{type:"web_search"}]);assert.equal(p.tool_choice,"required");assert.deepEqual(p.include,["web_search_call.action.sources"]);assert.equal(p.text.format.type,"json_schema");return Response.json(apiResponse(validRow));};
  const rate={limit:async()=>({success:true})};
  const rejected={limit:async()=>({success:false})};
  const res=await preparationServices(request({postal_code:postal}),{OPENAI_API_KEY:"test"},directory,fakeFetch);
@@ -135,4 +135,16 @@ test("power providers use official city-level candidates and leave unknown citie
  assert.equal(powerCandidates("").length,0);
  assert.ok(powerCandidates("Alma")[0].phone.includes("418 669-5155"));
  assert.ok(powerCandidates("Alma")[0].phone.includes("418 669-5060"));
+});
+
+test("current health lookup avoids unlisted hospitals and gives sourced Laval numbers without AI",async()=>{
+ const rate={limit:async()=>({success:true})};
+ const fetcher=async url=>{assert.match(url,/represent.opennorth.ca/);const pc=url.split("/")[4];return Response.json({code:pc,province:"QC",city:"Laval",centroid:{type:"Point",coordinates:[-73.73,45.60]}});};
+ const env={PREP_GEO_USER_LIMIT:rate,PREP_GEO_GLOBAL_LIMIT:rate,PREP_USER_LIMIT:rate,PREP_GLOBAL_LIMIT:rate,OPENAI_API_KEY:"mock"};
+ const d=await(await preparationServices(request({postal_code:postal,local_only:true}),env,directory,fetcher)).json();
+ assert.equal(d.search_status,"local_only");
+ assert.ok(d.candidates.hospital.every(r=>r.emergency_department==="listed"));
+ assert.ok(d.candidates.hospital.some(r=>r.name.includes("CITÉ-DE-LA-SANTÉ")&&r.phone==="450 668-1010"));
+ assert.equal(d.services.radio.frequency,"95,1 FM");
+ assert.ok(d.candidates.police.every(r=>r.source.includes("laval.ca")));
 });

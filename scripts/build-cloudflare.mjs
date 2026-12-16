@@ -48,9 +48,9 @@ const healthSource="https://www.statcan.gc.ca/en/lode/databases/odhf";
 const policeSource="https://open.canada.ca/data/en/dataset/87bc7be0-a935-454f-a3db-9dae8a8354ba";
 const publicDirectory={};
 for(const [kind,list] of Object.entries(directory)){
- publicDirectory[kind]=list.filter(r=>kind==="hospital"?plausibleHospital(r):kind==="police"?policeEligible(r):true).map(r=>({
+ publicDirectory[kind]=list.filter(r=>kind==="hospital"?r.emergency_department==="listed"||plausibleHospital(r):kind==="police"?policeEligible(r):true).map(r=>({
   name:r.name,address:[r.address,r.city,r.postal_code].filter(Boolean).join(", "),postal_code:r.postal_code,
-  phone:r.phone||"",source:kind==="police"?policeSource:healthSource
+  phone:r.phone||"",source:kind==="police"?r.source||policeSource:r.phone_source||r.source||healthSource
  }));
 }
 writeFileSync(join(out,"static/js/preparation-directory.js"),"window.PreparationDirectory="+JSON.stringify(publicDirectory)+";");
