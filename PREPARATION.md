@@ -15,19 +15,21 @@ python app.py
 
 Open http://localhost:5000/preparation/numerique. The existing classifier and new lookup
 use OpenAI Responses API, not Anthropic. Optional OPENAI_MODEL and OPENAI_SEARCH_MODEL
-(default gpt-6.2-sol) can be set to compatible models available to your API project.
+(default gpt-6-luna) can be set to compatible models available to your API project.
 The app starts and the historic directory/PDFs remain usable without an API key.
-Web lookup needs OpenAI web search access; max 6 hosted tool calls per lookup.
+Web lookup needs OpenAI web search access; max 3 hosted tool calls per lookup.
 No additional browser library or PDF service. Only the postal code plus public candidate
 records is sent to OpenAI; no personal form data. OpenAI requests opt out of response storage
 (store=false); provider retention rules still apply. No analytics scripts on preparation page.
-The existing shared rate limiter protects lookup; set infrastructure quotas before public launch.
+The shared rate limiter and a process-local cap of 3 AI lookups per IP/minute and 60 per hour protect lookup; add infrastructure quotas for multiple workers.
 
 ## Data-first lookup
 
 The repository contains the normalized historical ODHF v1.1 directory:
 1,140 hospital records (all Canada), including 349 Quebec; 464 Quebec CLSC mission records.
 See `data/healthcare/odhf/v1.1/README.md` for source, limitations, license, and manifest.
+
+The Quebec police directory adds 268 public directory records; see data/public-safety/qc/README.md. These contacts are listed separately and do not establish jurisdiction.
 
 1. Optional local-only search uses postal sector (FSA) and approximate coordinates from
    facility records, not an authoritative residential postal-code centroid or travel distance.
@@ -53,7 +55,7 @@ See `data/healthcare/odhf/v1.1/README.md` for source, limitations, license, and 
   current official directories. Test offline PDFs, printed duplex, and non-AI fallback.
 - Confirm no plan fields reach network; review provider privacy policies and deployment quotas.
 - Validate model availability, deployment configuration, and existing representative function.
-  Do not merge before live tests pass.
+  Confirm live API and jurisdiction accuracy before promoting the beta as a verified emergency resource.
 
 ## Official reference
 
