@@ -13,11 +13,13 @@ def respond(instructions, text, *, search=False):
     key = os.environ.get("OPENAI_API_KEY", "").strip()
     if not key:
         raise AIError("auth_error")
-    model = os.environ.get("OPENAI_SEARCH_MODEL" if search else "OPENAI_MODEL") or os.environ.get("OPENAI_MODEL") or "gpt-6.2-sol"
+    model = os.environ.get("OPENAI_SEARCH_MODEL" if search else "OPENAI_MODEL") or os.environ.get("OPENAI_MODEL") or "gpt-6-luna"
     payload = dict(model=model, instructions=instructions, input=text, store=False,
                    max_output_tokens=3500 if search else 850)
+    if model.startswith("gpt-6-luna"):
+        payload["reasoning"] = {"effort":"low"}
     if search:
-        payload.update(tools=[{"type":"web_search"}], max_tool_calls=6)
+        payload.update(tools=[{"type":"web_search"}], max_tool_calls=3)
     else:
         payload["text"] = {"format":{"type":"json_object"}}
     try:
