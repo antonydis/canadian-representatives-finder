@@ -1,0 +1,31 @@
+{
+  "dataset": "Open Database of Healthcare Facilities (ODHF)",
+  "version": "1.1",
+  "release_date": "2020-08-07",
+  "source": "https://www.statcan.gc.ca/en/lode/databases/odhf",
+  "licence": "Open Government Licence – Canada",
+  "licence_url": "https://open.canada.ca/en/open-government-licence-canada",
+  "attribution": "Contains information from Statistics Canada, ODHF v1.1 (2020), adapted by InfoCivic. Original providers retained per record.",
+  "input_encoding": "cp1252",
+  "input_sha256": "7907db919beaed3b0f56b670daff3ba31dee62532cbd6c45aa5a2d1cbd934699",
+  "input_records": 7033,
+  "hospital_records": 1140,
+  "quebec_clsc_records": 464,
+  "files": {
+    "hospitals/ab.csv": 141,
+    "hospitals/bc.csv": 102,
+    "hospitals/mb.csv": 90,
+    "hospitals/nb.csv": 27,
+    "hospitals/nl.csv": 32,
+    "hospitals/ns.csv": 44,
+    "hospitals/nt.csv": 5,
+    "hospitals/nu.csv": 3,
+    "hospitals/on.csv": 239,
+    "hospitals/pe.csv": 9,
+    "hospitals/qc.csv": 349,
+    "hospitals/sk.csv": 96,
+    "hospitals/yt.csv": 3,
+    "qc-clsc.csv": 464
+  },
+  "quality": "Historical candidate directory, not verified today. Emergency status unknown, phone absent from source. Coverage and geocoding not exhaustive; overlaps/duplicates may remain. Do not route patients using these records."
+}
