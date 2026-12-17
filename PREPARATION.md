@@ -111,3 +111,20 @@ No alternate or municipal-service field; the general 311 entry remains among use
 ## Shareable location and mobile layout
 
 A shared location URL uses `/preparation/numerique/#postal=H7N1A1` (the existing `?postal=` convention is accepted and canonicalized). It loads only the normal local lookup, never AI enrichment or personal fields. The fragment is not sent in the initial HTTP request; the public lookup still sends the postcode to the lookup endpoint. Web Share, clipboard and manual copy are supported. Mobile navigation shows the current stage and five numbered touch targets.
+
+### Bilingual preparation update
+French and English routes: /fr/preparation/numerique/ and /en/preparation/numerique/.
+The existing French address remains available. Locale switches update the page without
+serializing draft information. Only the normalized postal code can enter the fragment.
+The personal PDF is generated locally and joined to an unedited government checklist
+using the pinned pdf-lib browser distribution. The QR points to the language-specific
+blank form. Original annex files supplied by the project owner are stored in
+web/static/checklists; SHA-256 and page counts are recorded below. The independent
+InfoCivic plan labels the annex and does not imply government endorsement.
+
+- FR: 3 pages, 00cf64b6c28aa448aef4ff7ac34b1291606d08a3d217048182f3b8b55a2bc0b4
+- EN: 2 pages, 28c42e22a36410ce9162ac431c13d5281812b157a33c6496f75c17e59d7f0271
+
+Browser regression: tests/preparation-browser.cjs (Playwright, Chromium, local static server).
+It checks mobile overflow, language switches, local private fields, offline download
+generation and matching annex page counts. Production release requires browser validation.

@@ -5,14 +5,20 @@
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Préparez votre plan d'urgence numérique au Québec. Gratuit, modifiable et disponible hors ligne en PDF.">
 <title>Crises numériques | InfoCivic</title>
+<link rel="alternate" hreflang="fr-CA" href="https://infocivic.ca/fr/preparation/numerique/">
+<link rel="alternate" hreflang="en-CA" href="https://infocivic.ca/en/preparation/numerique/">
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/css/preparation.css">
 <script defer src="/static/js/preparation-directory.js"></script>
+<script defer src="/static/js/preparation-i18n.js"></script>
+<script defer src="/static/js/preparation-pdf-lib.js"></script>
+<script defer src="/static/js/preparation-annex-data.js"></script>
+<script defer src="/static/js/preparation-appendix.js"></script>
 <script defer src="/static/js/preparation-pdf.js"></script>
 <script defer src="/static/js/preparation.js"></script>
 </head>
 <body>
-<header><div class="header-inner"><a class="brand" href="/">Infocivic</a><details class="language-picker"><summary aria-label="Choisir la langue"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>Français</span><span aria-hidden="true">⌄</span></summary><nav aria-label="Langues disponibles"><span lang="fr" aria-current="page">Français <span aria-hidden="true">✓</span></span></nav></details></div></header>
+<header><div class="header-inner"><a class="brand" href="/">Infocivic</a><details class="language-picker"><summary aria-label="Choisir la langue"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span id="language-current">Français</span><span aria-hidden="true">⌄</span></summary><nav aria-label="Langues disponibles"><a href="/fr/preparation/numerique/" lang="fr" data-language="fr" aria-current="page">Français</a><a href="/en/preparation/numerique/" lang="en" data-language="en">English</a></nav></details></div></header>
 <main>
 <nav class="crumb" aria-label="Fil d'Ariane"><a href="/">Accueil</a> / Préparation aux urgences</nav>
 <section class="hero">
@@ -80,7 +86,7 @@
 <section id="step-4" class="card step download" hidden aria-labelledby="download-title">
 <h2 id="download-title" tabindex="-1">5. Télécharger mon plan</h2>
 <p id="review-summary"></p>
-<p>Complétez les lignes vides à la main, dont les besoins médicaux.</p>
+<p>Complétez les lignes vides à la main, dont les besoins médicaux.</p><p class="hint">Le plan inclut la liste de vérification officielle du gouvernement du Canada.</p>
 <div class="buttons"><button class="primary" type="button" id="print">Télécharger mon plan (PDF)</button></div>
 <p role="status" id="download-status"></p>
 <p class="hint">Gardez votre PDF sur votre téléphone, vérifiez son ouverture en mode avion et imprimez une copie. Protégez vos renseignements médicaux et familiaux.</p>
@@ -90,5 +96,6 @@
 </div>
 <noscript>Activez JavaScript pour modifier le plan et générer les fichiers PDF localement.</noscript>
 </main>
-<footer>InfoCivic | L’essentiel, à portée de main. Même sans Internet.<nav class="sources-links" aria-label="À propos des données"><a href="/preparation/sources/" target="_blank" rel="noopener">Sources et méthodologie</a><a href="/privacy?lang=fr" target="_blank" rel="noopener">Confidentialité</a></nav></footer>
+<footer>InfoCivic | L’essentiel, à portée de main. Même sans Internet.<nav class="sources-links" aria-label="À propos des données"><a data-local-source href="/preparation/sources/" target="_blank" rel="noopener">Sources et méthodologie</a><a data-local-privacy href="/privacy?lang=fr" target="_blank" rel="noopener">Confidentialité</a></nav></footer>
 </body></html>
+

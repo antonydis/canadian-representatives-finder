@@ -1,3 +1,4 @@
+import {buildPreparationLanguages} from "./preparation-languages.mjs";
 import { plausibleHospital, policeEligible } from "../src-worker/preparation.js";
 import { buildPreparationData } from "./preparation-data.mjs";
 import { cpSync, copyFileSync, mkdirSync, readFileSync, writeFileSync, readdirSync, rmSync } from "node:fs";
@@ -58,4 +59,6 @@ for(const [kind,list] of Object.entries(directory)){
  }));
 }
 writeFileSync(join(out,"static/js/preparation-directory.js"),"window.PreparationDirectory="+JSON.stringify(publicDirectory)+";");
+buildPreparationLanguages(root,out);
 console.log("Built InfoCivic static assets and translation bundle.");
+

@@ -21,7 +21,9 @@
     }
     if(line)lines.push(line);return lines;
   }
-  function build(groups,numbers){
+  const qrMatrices={"fr":["11111110010011110001001111111","10000010100111110000001000001","10111010111110010111101011101","10111010011100100001001011101","10111010100001010110001011101","10000010110101010111001000001","11111110101010101010101111111","00000000110010100111100000000","11010011001001111001001110110","01010100001100001110011001001","01100110011001001011000101110","11101101100001001001101110110","11011011100011011100111001011","10101001011110000111110000000","11010010010010100010100101111","11110101011011110100000001010","11011111101110010101110000010","00111000110001001000001101001","10000110011001101000111000011","00001000011010010111110010011","10111110111011100001111110100","00000000110000001111100010111","11111110101001101010101010010","10000010010011010001100011111","10111010010011001100111110010","10111010100010100101101111110","10111010011100001110000011101","10000010100111100111111000010","11111110101000001100110001010"],"en":["11111110111010111110001111111","10000010111000001101001000001","10111010101100000100101011101","10111010110101101000001011101","10111010000001010110001011101","10000010100111000101001000001","11111110101010101010101111111","00000000010010100111100000000","11001110000100010100100101111","10100100011010111000101111111","10111011100110110100111010001","00011001101100100100000011011","11001111001010010101110000010","01100101110001111000001111111","01101111010000110000110111101","00101000111010111101001000011","10110110111110010101110000010","11100001101011011010011111011","00000010011111011110001110101","00111101101010010111110010011","11110110011110001100111111001","00000000111110111001100010001","11111110000110010101101011101","10000010110110111100100010010","10111010110010000101111111011","10111010001101011010010000001","10111010001110011100010001111","10000010100110101110110001011","11111110101000001100110001010"]};
+  function build(groups,numbers,lang="fr"){
+    const t=s=>root.PreparationI18n?.t(s,lang)??s;
     const W=612,H=792,margin=30,gap=22,cw=(W-2*margin-gap)/2,top=111,bottom=748;
     const navy="0.149 0.216 0.290",ink="0.125 0.169 0.208",muted="0.322 0.392 0.459",red="0.8 0 0",pale="0.946 0.957 0.970",rule="0.75 0.79 0.83",white="1 1 1";
     const pages=[];
@@ -50,7 +52,7 @@
           const parts=wrap(label+" "+value,cw,10);
           layout.push({parts});h+=parts.length*12.5;
         }else{
-          const multiple=/Médicaments/.test(field.label);
+          const multiple=/Médicaments|Medication/.test(field.label);
           const labelW=width(label,9.7);
           if(multiple||labelW>cw*.58){
             const parts=wrap(label,cw,9.7);
@@ -59,7 +61,7 @@
           }else{layout.push({label,labelW});h+=blankHeight;}
         }
       }
-      const source=row.source?wrap("Source : "+row.source,cw,7.8):[];
+      const source=row.source?wrap(t("Source : ")+row.source,cw,7.8):[];
       h+=source.length*9.2+7;
       return {height:h,draw(cmd,x,y){
         let cursor=lines(cmd,x,y+10.5,titleLines,10.3,12,true,navy)+2;
@@ -85,10 +87,10 @@
     }
     function numberBlocks(){
       const w=W-2*margin, labelW=143, reasonW=245, siteW=w-labelW-reasonW-12;
-      const h=heading("Quel numéro appeler ?","",w);
+      const h=heading(t("Quel numéro appeler ?"),"",w);
       const cells=numbers.map(([n,why,site])=>{
         const label=wrap(n,labelW-8,10.7,true),reason=wrap(why,reasonW-8,10.2),url=wrap(site,siteW,8.7);
-        const height=Math.max(28,label.length*13+7,reason.length*12.5+7,url.length*11+7);
+        const height=Math.max(23,label.length*13+4,reason.length*12.5+4,url.length*11+4);
         return {height,draw(cmd,x,y){
           lines(cmd,x+1,y+12,label,10.7,13,true,n==="911"?red:navy);
           lines(cmd,x+labelW,y+12,reason,10.2,12.5);
@@ -96,7 +98,16 @@
           line(cmd,x,y+height-2,w,"0.87 0.89 0.91",.45);
         }};
       });
-      return [h,...cells];
+      const qr={height:79,draw(cmd,x,y){
+        const matrix=qrMatrices[lang]||qrMatrices.fr,unit=1.75,size=(matrix.length+8)*unit;
+        const left=W-margin-size,top=y+3;
+        rect(cmd,left,top,size,size,white);
+        matrix.forEach((row,i)=>Array.from(row).forEach((bit,j)=>{if(bit==="1")rect(cmd,left+(j+4)*unit,top+(i+4)*unit,unit,unit,"0 0 0");}));
+        const label=t("Créer ou partager ce plan"),annex=t("Annexe : liste de vérification officielle, Gouvernement du Canada. InfoCivic est indépendant.");
+        text(cmd,left-width(label,9,true)-8,top+23,label,9,true,navy);
+        lines(cmd,x,top+45,wrap(annex,left-x-10,8),8,10,false,muted);
+      }};
+      return [h,...cells,qr];
     }
     function paginate(blocks,x){
       const output=[[]];let y=top;
@@ -108,7 +119,7 @@
     }
     function compose(left,right,subtitle){
       const a=paginate(left,margin),b=paginate(right,margin+cw+gap);
-      for(let i=0;i<Math.max(a.length,b.length);i++)pages.push({content:[...(a[i]||[]),...(b[i]||[])],subtitle:subtitle+(i?" (suite)":"")});
+      for(let i=0;i<Math.max(a.length,b.length);i++)pages.push({content:[...(a[i]||[]),...(b[i]||[])],subtitle:subtitle+(i?t(" (suite)"):"")});
     }
     const sections=groups.map(g=>groupBlocks(g));
     const height=blocks=>blocks.reduce((sum,b)=>sum+b.height,0);
@@ -117,10 +128,10 @@
     let manualLeft=[...sections[1],...sections[2],...sections[3]],manualRight=[...sections[4],...sections[5]];
     if(height(manualLeft)>capacity)manualLeft=[1,2,3].flatMap(i=>groupBlocks(groups[i],true));
     if(height(manualRight)>capacity)manualRight=[4,5].flatMap(i=>groupBlocks(groups[i],true));
-    compose(manualLeft,manualRight,"Mes renseignements à compléter");
+    compose(manualLeft,manualRight,t("Mes renseignements à compléter"));
     // The second side starts with the localized services. The useful numbers are always last.
     const serviceGroup=groups[0],headline=heading(serviceGroup.title,serviceGroup.hint,W-2*margin);
-    const rows=serviceGroup.rows.map(row=>rowBlock(row));
+    const rows=serviceGroup.rows.map(row=>rowBlock(row,true));
     let split=3;
     // Keep the original service order while balancing the two columns for longer fields.
     for(let i=1;i<rows.length;i++){
@@ -135,15 +146,15 @@
       drawRows(left,margin,serviceTop,content);drawRows(right,margin+cw+gap,serviceTop,content);
       if(serviceEnd+12+height(num)<=bottom){
         drawRows(num,margin,serviceEnd+12,content);
-        pages.push({content,subtitle:"Services essentiels et numéros utiles"});
+        pages.push({content,subtitle:t("Services essentiels et numéros utiles")});
       }else{
-        pages.push({content,subtitle:"Services essentiels"});
-        for(const commands of paginate(num,margin))pages.push({content:commands,subtitle:"Numéros utiles"});
+        pages.push({content,subtitle:t("Services essentiels")});
+        for(const commands of paginate(num,margin))pages.push({content:commands,subtitle:t("Numéros utiles")});
       }
     }else{
       // Unusually long entries are never clipped; use continuation pages before the numbers.
-      compose(sections[0],[],"Services essentiels");
-      for(const commands of paginate(num,margin))pages.push({content:commands,subtitle:"Numéros utiles"});
+      compose(sections[0],[],t("Services essentiels"));
+      for(const commands of paginate(num,margin))pages.push({content:commands,subtitle:t("Numéros utiles")});
     }
     const date=new Date().toISOString().slice(0,10);
     const objects=["<< /Type /Catalog /Pages 2 0 R >>","", "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>","<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"];
@@ -157,13 +168,13 @@
       line(cmd,lx+14*scale,ly+54*scale,38*scale,red,4*scale);
       text(cmd,lx+36,ly+15,"Infocivic",17,true,navy);rect(cmd,lx+36,ly+20,64,3,red);
       const label="INFOCIVIC.CA";text(cmd,W-margin-width(label,9,true),ly+13,label,9,true,muted);
-      text(cmd,margin,72,"Mon plan d’urgence numérique",22,true,navy);
+      text(cmd,margin,72,t("Mon plan d’urgence numérique"),22,true,navy);
       text(cmd,margin,90,subtitle,10.2,false,muted);
       line(cmd,margin,100,W-2*margin,navy,.9);
       cmd.push(...content);
       line(cmd,margin,H-33,W-2*margin,rule,.6);
-      text(cmd,margin,H-21,"InfoCivic | Ressource indépendante | Centre canadien pour la cybersécurité (ITSAP.10.009)",7.6,false,muted);
-      text(cmd,margin,H-10,"Préparé le "+date+" | Vérifiez les coordonnées. Gardez une copie sur papier et sur votre appareil.",7.7,false,muted);
+      text(cmd,margin,H-21,t("InfoCivic | Ressource indépendante | Centre canadien pour la cybersécurité (ITSAP.10.009)"),7.6,false,muted);
+      text(cmd,margin,H-10,t("Préparé le ")+date+t(" | Vérifiez les coordonnées. Gardez une copie sur papier et sur votre appareil."),7.7,false,muted);
       const count=(i+1)+" / "+pages.length;text(cmd,W-margin-width(count,8,true),H-10,count,8,true,navy);
       const page=objects.length+1,stream=page+1;refs.push(page+" 0 R");
       objects.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+W+" "+H+"] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents "+stream+" 0 R >>");

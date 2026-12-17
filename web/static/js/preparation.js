@@ -1,6 +1,10 @@
 "use strict";
 (() => {
   const P = window.PlanPDF;
+  let lang=window.location.pathname?.startsWith("/en/")?"en":"fr";
+  const i18n=window.PreparationI18n;
+  const t=s=>i18n?.t(s,lang)??s;
+  const stageText=n=>lang==="en"?"Step "+(n+1)+" of 5: "+t(stepNames[n]):"Étape "+(n+1)+" sur 5 : "+stepNames[n];
   const groups = [
     {title:"Mes services essentiels", hint:"Vérifiez les coordonnées, la présence d’une urgence à l’hôpital et le territoire desservi par la police.", rows:[
       ["hospital","Hôpital","Nom","Adresse","Téléphone"],
@@ -42,7 +46,7 @@
   function updateOnlineControls(){
     for(const n of [1,2]){
       byId("places-control-"+n).hidden=!placesAvailable;
-      byId("places-enabled-"+n).textContent=onlinePlaces?"Saisie manuelle":"Réactiver les suggestions";
+      byId("places-enabled-"+n).textContent=onlinePlaces?t("Saisie manuelle"):t("Réactiver les suggestions");
       byId("places-enabled-"+n).setAttribute("aria-pressed",String(!onlinePlaces));
     }
   }
@@ -73,7 +77,7 @@
     const postal=String(value||"").trim().toUpperCase().replace(/\s/g,"");
     return /^[GHJ][0-9][ABCEGHJKLMNPRSTVWXYZ][0-9][ABCEGHJKLMNPRSTVWXYZ][0-9]$/.test(postal)?postal:"";
   };
-  const postalLink=postal=>new URL((window.location.pathname?.startsWith("/fr/")?"/fr":"")+"/preparation/numerique/#postal="+encodeURIComponent(postal),window.location.origin).href;
+  const postalLink=postal=>new URL((lang==="en"?"/en":window.location.pathname?.startsWith("/fr/")?"/fr":"")+"/preparation/numerique/#postal="+encodeURIComponent(postal),window.location.origin).href;
   function updateShareLink(postal){
     // Only the normalized postcode is shareable; no form fields ever enter the URL.
     byId("share-postal").hidden=!postal;byId("share-info").hidden=!postal;
@@ -85,10 +89,10 @@
     const url=postalLink(searchPostal),status=byId("share-status");
     byId("share-fallback").hidden=true;status.textContent="";
     if(navigator.share){
-      try{await navigator.share({title:"InfoCivic | Plan d’urgence numérique",url});return;}
+      try{await navigator.share({title:t("InfoCivic | Plan d’urgence numérique"),url});return;}
       catch(error){if(error?.name==="AbortError")return;}
     }
-    try{await navigator.clipboard.writeText(url);status.textContent="Lien copié.";}
+    try{await navigator.clipboard.writeText(url);status.textContent=t("Lien copié.");}
     catch{byId("share-fallback").hidden=false;const field=byId("share-url");field.value=url;field.focus();field.select();}
   });
   function updateCompletion(){
@@ -104,7 +108,7 @@
     updateCompletion();
     dismissSuggestions();
     currentStep=n;maxStep=Math.max(maxStep,n);
-    byId("mobile-progress").textContent="Étape "+(n+1)+" sur 5 : "+stepNames[n];
+    byId("mobile-progress").textContent=stageText(n);
     for(let i=0;i<steps.length;i++){
       byId("step-"+i).hidden=i!==n;
       const btn=byId("progress-"+i);
@@ -116,7 +120,7 @@
     if(n===4){
       renderNumbers();
       const count=[...inputMap.values()].filter(input=>input.value.trim()).length+manualValues.size;
-      byId("review-summary").textContent=count?"Votre plan contient les renseignements saisis. Les autres espaces sont prêts à être complétés.":"Votre fiche est prête; vous pouvez écrire les renseignements après impression.";
+      byId("review-summary").textContent=count?t("Votre plan contient les renseignements saisis. Les autres espaces sont prêts à être complétés."):t("Votre fiche est prête; vous pouvez écrire les renseignements après impression.");
     }
     if(focus){byId(steps[n]).focus(); byId("editor").scrollIntoView({block:"start",behavior:"instant"});}
   }
@@ -133,7 +137,7 @@
   });
   updateOnlineControls();
   function showSource(id,item){
-    const box=sourceMap.get(id),anchor=el("a",item.source==="https://www.geoapify.com/"?"Geoapify":"Source");
+    const box=sourceMap.get(id),anchor=el("a",item.source==="https://www.geoapify.com/"?"Geoapify":t("Source"));
     if(!box)return;
     try{const u=new URL(item.source);if(u.protocol!=="https:")throw Error();anchor.href=u.href;anchor.target="_blank";anchor.rel="noopener noreferrer";box.replaceChildren(anchor);if(item.source==="https://www.geoapify.com/"){const osm=el("a","© OpenStreetMap");osm.href="https://www.openstreetmap.org/copyright";osm.target="_blank";osm.rel="noopener";box.append(document.createTextNode(" | "),osm);}}
     catch{box.textContent="";}
@@ -164,7 +168,7 @@
   function attachAutocomplete(id,input,label,wrap){
     if(!["hospital","clsc","police","pharmacy","meeting1","meeting2"].includes(id)||!["Nom","Adresse"].includes(label))return;
     const panel=el("div","","autocomplete-panel");panel.hidden=true;
-    const list=el("div","","place-results");list.id=input.id+"-list";list.setAttribute("role","listbox");list.setAttribute("aria-label","Lieux proposés");
+    const list=el("div","","place-results");list.id=input.id+"-list";list.setAttribute("role","listbox");list.setAttribute("aria-label",t("Lieux proposés"));
     const status=el("div","","autocomplete-status");status.setAttribute("role","status");
     const attribution=el("div","","autocomplete-attribution");attribution.hidden=true;
     const geo=el("a","Geoapify");geo.href="https://www.geoapify.com/";geo.target="_blank";geo.rel="noopener";
@@ -212,7 +216,7 @@
       stop();const current=version,query=input.value.trim();
       local=matching(id,query);remote=[];
       const online=placesAvailable&&onlinePlaces&&query.length>=3;
-      render(online?"Recherche de lieux...":"");
+      render(online?t("Recherche de lieux..."):"");
       if(!online)return;
       timer=setTimeout(async()=>{
         if(current!==version||!onlinePlaces||!placesAvailable)return;
@@ -223,8 +227,8 @@
           if(!res.ok)throw Error();
           const data=await res.json();if(current!==version)return;
           remote=Array.isArray(data.places)?data.places:[];
-          render(local.length||remote.length?"":"Aucun résultat. Votre saisie sera conservée.");
-        }catch{if(current===version)render("Recherche indisponible. Votre saisie sera conservée.");}
+          render(local.length||remote.length?"":t("Aucun résultat. Votre saisie sera conservée."));
+        }catch{if(current===version)render(t("Recherche indisponible. Votre saisie sera conservée."));}
       },750);
     });
     input.addEventListener("keydown",e=>{
@@ -246,10 +250,10 @@
     const section=el("div","","group");
     for(const [id,title,...labels] of g.rows){
       if(i===4&&id!=="power")continue;
-      const f=el("fieldset"); f.append(el("legend",title));const fields=el("div","","fields");
+      const f=el("fieldset"); f.append(el("legend",t(title)));const fields=el("div","","fields");
       if(["hospital","clsc","police","power"].includes(id)){
         const choice=el("div","","suggestion-choice");choice.hidden=true;
-        const label=el("label",id==="power"?"Changer de fournisseur":"Changer de lieu");label.htmlFor=id+"-choices";
+        const label=el("label",t(id==="power"?"Changer de fournisseur":"Changer de lieu"));label.htmlFor=id+"-choices";
         const select=el("select");select.id=id+"-choices";choice.append(label,select);
         selectMap.set(id,{choice,select});
         select.addEventListener("change",()=>{
@@ -262,7 +266,7 @@
         f.append(choice);
       }
       labels.forEach((label,j)=>{
-        const wrap=el("div","","field"), l=el("label",label), input=el("input");
+        const wrap=el("div","","field"), l=el("label",t(label)), input=el("input");
         input.id=id+"-"+j;l.htmlFor=input.id;input.maxLength=label==="Adresse"||id==="medical"?150:100;input.autocomplete="off";
         input.type=label==="Téléphone"?"tel":"text";inputMap.set(id+"-"+j,input);
         input.addEventListener("input",()=>{
@@ -280,12 +284,12 @@
   function usefulNumbers(){
     const name=inputMap.get("power-0")?.value.trim(),phone=inputMap.get("power-1")?.value.trim();
     const powerSource=origins.get("power");
-    let site="Vérifiez votre facture";
+    let site=t("Vérifiez votre facture");
     if(powerSource?.source&&!powerSource.edited){try{site=new URL(powerSource.source).hostname;}catch{}}
     // The electricity contact follows the chosen supplier. A general Hydro-Québec
     // number is shown only as a clearly identified fallback for its own customers.
-    const row=name&&phone?[phone,"Panne d’électricité : "+name,site]:["1 800 790-2424","Panne Hydro-Québec (pour ses clients)","pannes.hydroquebec.com"];
-    return [...numbers.slice(0,5),row,...numbers.slice(5)];
+    const row=name&&phone?[phone,t("Panne d’électricité : ")+name,site]:["1 800 790-2424",t("Panne Hydro-Québec (pour ses clients)"),"pannes.hydroquebec.com"];
+    const localize=([n,why,site])=>[t(n),t(why),t(site)];return [...numbers.slice(0,5).map(localize),row,...numbers.slice(5).map(localize)];
   }
   function renderNumbers(){
     const box=byId("numbers");box.replaceChildren();
@@ -305,9 +309,9 @@
     }
     optionsMap.set(kind,choices);
     entry.select.replaceChildren();
-    const manual=el("option",kind==="power"?"Autre fournisseur (saisie manuelle)":"Autre lieu (saisie manuelle)");manual.value="";entry.select.append(manual);
+    const manual=el("option",t(kind==="power"?"Autre fournisseur (saisie manuelle)":"Autre lieu (saisie manuelle)"));manual.value="";entry.select.append(manual);
     choices.forEach(({item,historical},i)=>{
-      let suffix=typeof item.distance_km==="number"?" ("+item.distance_km.toLocaleString("fr-CA")+" km)":historical?"":" (autre suggestion)";
+      let suffix=typeof item.distance_km==="number"?" ("+item.distance_km.toLocaleString(lang+"-CA")+" km)":historical?"":t(" (autre suggestion)");
       const option=el("option",item.name+suffix);option.value=String(i);entry.select.append(option);
     });
     entry.choice.hidden=!choices.length;
@@ -317,10 +321,10 @@
   form.addEventListener("submit",async e=>{
     e.preventDefault();const postal=normalizePostal(byId("postal").value);
     if(!postal){
-      status.textContent="Entrez un code postal valide du Québec (ex. H7N 1A1).";return;
+      status.textContent=t("Entrez un code postal valide du Québec (ex. H7N 1A1).");return;
     }
-    if(origins.size&&!window.confirm("Actualiser les suggestions de recherche ? Vos champs modifiés ou remplis à la main seront conservés."))return;
-    searchButton.disabled=true;const version=++lookupVersion;status.textContent="Recherche des services à proximité…";
+    if(origins.size&&!window.confirm(t("Actualiser les suggestions de recherche ? Vos champs modifiés ou remplis à la main seront conservés.")))return;
+    searchButton.disabled=true;const version=++lookupVersion;status.textContent=t("Recherche des services à proximité…");
     try{
       const response=await fetch("/api/preparation/services",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({postal_code:postal,local_only:true})});
       if(!response.ok)throw new Error("lookup");
@@ -340,20 +344,20 @@
       locationLabel=postal.slice(0,3)+" "+postal.slice(3);
       byId("location-summary").textContent=locationLabel;
       byId("postal").value=locationLabel;updateShareLink(postal);
-      const distanceNote=data.location_status==="postal_centroid"?"Distances estimées à vol d’oiseau depuis le centre du code postal.":"Coordonnées du code postal indisponibles : pistes du secteur, sans distance calculée.";
-      const aiNote=data.search_status==="lookup_unavailable"?" Certains services n’ont pas pu être trouvés. Vous pouvez les compléter à la main.":"";
+      const distanceNote=t(data.location_status==="postal_centroid"?"Distances estimées à vol d’oiseau depuis le centre du code postal.":"Coordonnées du code postal indisponibles : pistes du secteur, sans distance calculée.");
+      const aiNote=data.search_status==="lookup_unavailable"?t(" Certains services n’ont pas pu être trouvés. Vous pouvez les compléter à la main."):"";
       byId("service-status").textContent=distanceNote+aiNote;
-      status.textContent="Recherche terminée.";
+      status.textContent=t("Recherche terminée.");
       updateCompletion();
       if(currentStep===0)showStep(1);
       else if(currentStep===3)renderManualPreview();
-    }catch{status.textContent="La recherche est indisponible. Vous pouvez toujours remplir et télécharger votre plan à la main.";}
+    }catch{status.textContent=t("La recherche est indisponible. Vous pouvez toujours remplir et télécharger votre plan à la main.");}
     finally{searchButton.disabled=false;}
   });
   byId("enrich-button").addEventListener("click",async()=>{
     if(!searchPostal)return;
     const button=byId("enrich-button"),note=byId("enrich-status"),version=lookupVersion;
-    button.disabled=true;note.textContent="Recherche en cours…";
+    button.disabled=true;note.textContent=t("Recherche en cours…");
     try{
       const res=await fetch("/api/preparation/services",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({postal_code:searchPostal})});
       if(!res.ok)throw Error();
@@ -369,7 +373,7 @@
           const list=optionsMap.get(kind)||[];
           if(!list.some(x=>fold(x.item.name)===fold(item.name)&&fold(x.item.address)===fold(item.address))){
             list.push({item,historical:false});optionsMap.set(kind,list);
-            const option=el("option",item.name+" (autre suggestion)");option.value=String(list.length-1);
+            const option=el("option",item.name+t(" (autre suggestion)"));option.value=String(list.length-1);
             selectMap.get(kind).select.append(option);selectMap.get(kind).choice.hidden=false;count++;
           }else if(fold(existing)===fold(item.name)&&fields.includes("Téléphone")){
             const index=fields.indexOf("Téléphone"),address=inputMap.get(kind+"-1")?.value.trim(),phone=inputMap.get(kind+"-"+index);
@@ -379,11 +383,49 @@
           }
         }
       }
-      note.textContent=count?"Suggestions ajoutées. Vérifiez les renseignements avant de continuer.":"Aucune autre coordonnée trouvée. Vous pouvez compléter le plan à la main.";
-    }catch{note.textContent="Recherche indisponible. Vous pouvez continuer sans celle-ci.";}
+      note.textContent=count?t("Suggestions ajoutées. Vérifiez les renseignements avant de continuer."):t("Aucune autre coordonnée trouvée. Vous pouvez compléter le plan à la main.");
+    }catch{note.textContent=t("Recherche indisponible. Vous pouvez continuer sans celle-ci.");}
     finally{button.disabled=false;}
   });
   byId("postal").addEventListener("input",updateCompletion);
+  function changeLanguage(next){
+    if(next===lang)return;
+    dismissSuggestions();
+    const old=lang;
+    const dictionary=i18n.en;
+    const reverse=new Map(Object.entries(dictionary).map(([k,v])=>[v,k]));
+    const tr=value=>{
+      const trimmed=value.trim();
+      const key=old==="en"?(reverse.get(trimmed)||trimmed):trimmed;
+      const translated=i18n.t(key,next);
+      return translated===trimmed?value:value.replace(trimmed,translated);
+    };
+    const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+    let node;
+    while((node=walker.nextNode())){
+      if(node.parentElement.closest("#manual-preview,#numbers,.place-result,script,style,.source,option,#location-summary"))continue;
+      node.nodeValue=tr(node.nodeValue);
+    }
+    for(const element of document.querySelectorAll("[aria-label]"))element.setAttribute("aria-label",tr(element.getAttribute("aria-label")));
+    lang=next;document.documentElement.lang=lang+"-CA";document.title=lang==="en"?"Digital disruptions | InfoCivic":"Crises numériques | InfoCivic";
+    for(const [id,{select}] of selectMap){
+      const opts=optionsMap.get(id)||[];
+      if(select.options.length)select.options[0].textContent=t(id==="power"?"Autre fournisseur (saisie manuelle)":"Autre lieu (saisie manuelle)");
+      opts.forEach(({item,historical},i)=>{if(select.options[i+1])select.options[i+1].textContent=item.name+(typeof item.distance_km==="number"?" ("+item.distance_km.toLocaleString(lang+"-CA")+" km)":historical?"":t(" (autre suggestion)"));});
+    }
+    document.querySelector("#language-current").textContent=lang==="en"?"English":"Français";
+    for(const a of document.querySelectorAll("[data-language]")){if(a.dataset.language===lang)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");}
+    document.querySelector(".language-picker").open=false;
+    document.querySelector(".language-picker summary").focus();
+    for(const a of document.querySelectorAll("a[data-local-source]"))a.href="/"+lang+"/preparation/sources/";
+    for(const a of document.querySelectorAll("a[data-local-privacy]"))a.href="/privacy?lang="+lang;
+    const postal=normalizePostal(byId("postal").value);
+    history.replaceState(null,"","/"+lang+"/preparation/numerique/"+(postal?"#postal="+postal:""));
+    if(!searchPostal)byId("location-summary").textContent=t("Non renseignée");
+    if(!byId("share-fallback").hidden)byId("share-url").value=postalLink(searchPostal);
+    updateOnlineControls();showStep(currentStep,false);
+  }
+  document.querySelectorAll?.("[data-language]").forEach(a=>a.addEventListener("click",event=>{if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();changeLanguage(a.dataset.language);}));
   document.querySelector?.(".language-picker")?.addEventListener("keydown",event=>{if(event.key==="Escape"){const picker=event.currentTarget;picker.open=false;picker.querySelector("summary")?.focus();}});
   updateShareLink("");
   showStep(0,false);
@@ -403,7 +445,7 @@
   function renderManualPreview(){
     const data=documentData();
     const box=byId("manual-preview");
-    byId("manual-edit").textContent=manualEditing?"Terminer la saisie":"Remplir à l’écran (facultatif)";
+    byId("manual-edit").textContent=manualEditing?t("Terminer la saisie"):t("Remplir à l’écran (facultatif)");
     byId("manual-edit").setAttribute("aria-expanded",String(manualEditing));
     byId("manual-hint").hidden=!manualEditing;
     byId("manual-clear").hidden=!manualValues.size;
@@ -413,18 +455,18 @@
       const column=el("div","","paper-column");
       for(const index of indices){
         const group=data[index],section=el("section","","paper-section");
-        section.append(el("h4",group.title));
+        section.append(el("h4",t(group.title)));
         for(const [rowIndex,row] of group.rows.entries()){
           const id=groups[index].rows[rowIndex][0];
-          const block=el("div","","paper-row");block.append(el("h5",row.title));
+          const block=el("div","","paper-row");block.append(el("h5",t(row.title)));
           for(const [j,field] of row.fields.entries()){
             const wide=field.label==="Médicaments / dose / consignes";
             const line=el("div","","paper-field"+(wide?" paper-field-wide":""));
             const editable=manualEditing&&(index===1||index===3||(index===4&&id!=="power"));
             if(editable){
-              const key=id+"-"+j,input=el("input"),label=el("label",field.label+" :","paper-field-label");
+              const key=id+"-"+j,input=el("input"),label=el("label",t(field.label)+(lang==="en"?":":" :"),"paper-field-label");
               input.id="manual-"+key;label.htmlFor=input.id;
-              input.setAttribute("aria-label",row.title+" : "+field.label);
+              input.setAttribute("aria-label",t(row.title)+": "+t(field.label));
               input.setAttribute("autocomplete","off");input.type=field.label==="Téléphone"?"tel":"text";
               input.maxLength=100;input.value=field.value;
               input.addEventListener("input",()=>{
@@ -434,7 +476,7 @@
               });
               line.className+=" paper-edit-field";line.append(label,input);
             }else{
-              line.append(el("span",field.label+" :","paper-field-label"),el("span",field.value,"paper-field-value"));
+              line.append(el("span",t(field.label)+(lang==="en"?":":" :"),"paper-field-label"),el("span",field.value,"paper-field-value"));
             }
             if(wide&&!field.value)for(let i=0;i<3;i++)line.append(el("span","","paper-field-value"));
             block.append(line);
@@ -451,17 +493,20 @@
     manualEditing=!manualEditing;renderManualPreview();
   });
   byId("manual-clear").addEventListener("click",()=>{
-    if(!confirm("Effacer les renseignements saisis dans cet aperçu ?"))return;
+    if(!confirm(t("Effacer les renseignements saisis dans cet aperçu ?")))return;
     manualValues.clear();renderManualPreview();byId("manual-edit").focus();
   });
-  function download(){
+  async function download(){
     try{
-      const bytes=P.build(documentData(),usefulNumbers());
+      const data=documentData().map(g=>({...g,title:t(g.title),hint:t(g.hint),rows:g.rows.map(r=>({...r,title:t(r.title),fields:r.fields.map(f=>({...f,label:t(f.label)}))}))}));
+      const personal=P.build(data,usefulNumbers(),lang);
+      const bytes=window.PlanAppendix?await window.PlanAppendix.merge(personal,lang):personal;
       const url=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));
-      const a=el("a");a.href=url;a.download="infocivic-plan-urgence.pdf";document.body.append(a);a.click();a.remove();
+      const a=el("a");a.href=url;a.download=lang==="en"?"infocivic-emergency-plan.pdf":"infocivic-plan-urgence.pdf";document.body.append(a);a.click();a.remove();
       setTimeout(()=>URL.revokeObjectURL(url),30000);
-      document.getElementById("download-status").textContent="PDF généré. Enregistrez-le sur votre appareil et vérifiez son ouverture hors ligne.";
-    }catch{document.getElementById("download-status").textContent="Impossible de créer le PDF. Réessayez avec des champs plus courts.";}
+      document.getElementById("download-status").textContent=t("PDF généré. Enregistrez-le sur votre appareil et vérifiez son ouverture hors ligne.");
+    }catch{document.getElementById("download-status").textContent=t("Impossible de créer le PDF. Réessayez.");}
   }
   document.getElementById("print").addEventListener("click",download);
 })();
+
