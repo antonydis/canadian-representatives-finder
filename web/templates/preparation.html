@@ -17,7 +17,7 @@
 <nav class="crumb" aria-label="Fil d'Ariane"><a href="/">Accueil</a> / Préparation aux urgences</nav>
 <section class="hero">
 <div><h1>Mon plan d’urgence numérique</h1><p>Préparez votre plan en cas de cyberattaque ou de panne des services essentiels. Gardez-le sur votre téléphone ou imprimez-le.</p></div>
-<aside><strong>Gratuit, sans créer de compte.</strong></aside>
+<aside><strong>Gratuit, sans créer de compte.</strong><p>Temps estimé : 2 à 4 minutes.</p></aside>
 </section>
 <nav class="progress-nav" aria-label="Étapes de préparation">
   <p id="mobile-progress" class="mobile-progress" aria-hidden="true">Étape 1 sur 5 : Localisation</p>
@@ -28,13 +28,14 @@
     <li><button id="progress-3" type="button" aria-label="Étape 4 : À compléter"><span aria-hidden="true">4</span><span class="step-label">À compléter</span></button></li>
     <li><button id="progress-4" type="button" aria-label="Étape 5 : Télécharger"><span aria-hidden="true">5</span><span class="step-label">Télécharger</span></button></li>
   </ol>
+<div class="completion"><label for="completion-meter">Personnalisation du plan <output id="completion-value">0 %</output></label><progress id="completion-meter" max="100" value="0"></progress><p class="hint">Tous les champs sont facultatifs.</p></div>
 </nav>
 <div id="editor">
 <section id="step-0" class="card step" aria-labelledby="lookup-title">
 <h2 id="lookup-title" tabindex="-1">1. Ma localisation</h2>
 <p>Entrez votre code postal pour trouver les services près de chez vous au Québec.</p>
 <form id="lookup"><label for="postal">Code postal</label><div class="lookup-row"><input id="postal" maxlength="7" autocomplete="postal-code" autocapitalize="characters" spellcheck="false" placeholder="H7N 1A1" required><button id="lookup-button" class="primary" type="submit">Rechercher</button></div></form>
-<p class="hint">Tous les champs sont facultatifs. | <a href="/privacy?lang=fr#preparation-privacy">Confidentialité</a></p>
+<p class="hint">Votre code postal sert à rechercher les services de votre secteur.</p>
 <p role="status" id="lookup-status"></p>
 <div class="step-actions"><button id="skip-location" type="button">Remplir à la main</button><button id="skip-download" class="text-button" type="button">Aller au téléchargement</button></div>
 </section>
@@ -43,7 +44,7 @@
 <h2 id="services-title" tabindex="-1">2. Mes services essentiels</h2>
 <p>Nous avons présélectionné les services disponibles. Vous pouvez changer le choix ou modifier les renseignements. La liste des urgences est partielle. Vérifiez les coordonnées, les heures d’ouverture et le territoire desservi.</p>
 <p id="service-status" class="hint" role="status"></p>
-<div class="places-control" id="places-control-1" hidden><button id="places-enabled-1" class="text-button" type="button">Saisie manuelle</button><span aria-hidden="true"> · </span><a href="/privacy?lang=fr#preparation-privacy" target="_blank" rel="noopener">Confidentialité</a></div>
+<div class="places-control" id="places-control-1" hidden><button id="places-enabled-1" class="text-button" type="button">Saisie manuelle</button><span class="hint">Pour une adresse privée, choisissez la saisie manuelle. Les suggestions en ligne utilisent Geoapify.</span></div>
 <div id="group-0"></div>
 <div id="enrich-services" class="enrich-services" hidden><button id="enrich-button" type="button">Compléter les coordonnées manquantes</button><p class="hint">Recherche facultative avec l’aide de l’IA. Vous pouvez aussi continuer et remplir les coordonnées à la main.</p><p id="enrich-status" role="status" class="hint"></p></div>
 
@@ -52,7 +53,7 @@
 <section id="step-2" class="card step" hidden aria-labelledby="contacts-title">
 <h2 id="contacts-title" tabindex="-1">3. Nos lieux de rassemblement</h2>
 <p>Choisissez deux lieux connus de vos proches, dont un hors du quartier. Recherchez un lieu public ou saisissez-le à la main.</p>
-<div class="places-control" id="places-control-2" hidden><button id="places-enabled-2" class="text-button" type="button">Saisie manuelle</button><span aria-hidden="true"> · </span><a href="/privacy?lang=fr#preparation-privacy" target="_blank" rel="noopener">Confidentialité</a></div>
+<div class="places-control" id="places-control-2" hidden><button id="places-enabled-2" class="text-button" type="button">Saisie manuelle</button><span class="hint">Pour une adresse privée, choisissez la saisie manuelle. Les suggestions en ligne utilisent Geoapify.</span></div>
 <div id="group-2"></div>
 <div class="step-actions"><button id="back-2" type="button">Précédent</button><button id="next-2" class="primary" type="button">Continuer</button></div>
 </section>
@@ -87,8 +88,7 @@
 <div class="step-actions"><button id="back-4" type="button">Précédent</button><button id="review-services" type="button">Revoir les services</button></div>
 </section>
 </div>
-<nav class="sources-links" aria-label="À propos des données"><a href="/preparation/sources/" target="_blank" rel="noopener">Sources et méthodologie</a><a href="/privacy?lang=fr" target="_blank" rel="noopener">Confidentialité</a></nav>
 <noscript>Activez JavaScript pour modifier le plan et générer les fichiers PDF localement.</noscript>
 </main>
-<footer>InfoCivic | L’essentiel, à portée de main. Même sans Internet.</footer>
+<footer>InfoCivic | L’essentiel, à portée de main. Même sans Internet.<nav class="sources-links" aria-label="À propos des données"><a href="/preparation/sources/" target="_blank" rel="noopener">Sources et méthodologie</a><a href="/privacy?lang=fr" target="_blank" rel="noopener">Confidentialité</a></nav></footer>
 </body></html>
