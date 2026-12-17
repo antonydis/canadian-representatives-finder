@@ -417,9 +417,10 @@
     for(const a of document.querySelectorAll("[data-language]")){if(a.dataset.language===lang)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");}
     document.querySelector(".language-picker").open=false;
     document.querySelector(".language-picker summary").focus();
+    for(const [id,origin] of origins)if(origin.source&&!origin.edited)showSource(id,origin);
     for(const a of document.querySelectorAll("a[data-local-source]"))a.href="/"+lang+"/preparation/sources/";
     for(const a of document.querySelectorAll("a[data-local-privacy]"))a.href="/privacy?lang="+lang;
-    const postal=normalizePostal(byId("postal").value);
+    const postal=searchPostal;
     history.replaceState(null,"","/"+lang+"/preparation/numerique/"+(postal?"#postal="+postal:""));
     if(!searchPostal)byId("location-summary").textContent=t("Non renseignée");
     if(!byId("share-fallback").hidden)byId("share-url").value=postalLink(searchPostal);
@@ -500,6 +501,7 @@
     try{
       const data=documentData().map(g=>({...g,title:t(g.title),hint:t(g.hint),rows:g.rows.map(r=>({...r,title:t(r.title),fields:r.fields.map(f=>({...f,label:t(f.label)}))}))}));
       const personal=P.build(data,usefulNumbers(),lang);
+      if(document.documentElement&&!window.PlanAppendix)throw new Error("Official checklist unavailable");
       const bytes=window.PlanAppendix?await window.PlanAppendix.merge(personal,lang):personal;
       const url=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));
       const a=el("a");a.href=url;a.download=lang==="en"?"infocivic-emergency-plan.pdf":"infocivic-plan-urgence.pdf";document.body.append(a);a.click();a.remove();
