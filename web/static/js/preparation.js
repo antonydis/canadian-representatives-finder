@@ -73,7 +73,7 @@
     const postal=String(value||"").trim().toUpperCase().replace(/\s/g,"");
     return /^[GHJ][0-9][ABCEGHJKLMNPRSTVWXYZ][0-9][ABCEGHJKLMNPRSTVWXYZ][0-9]$/.test(postal)?postal:"";
   };
-  const postalLink=postal=>new URL("/preparation/numerique/#postal="+encodeURIComponent(postal),window.location.origin).href;
+  const postalLink=postal=>new URL((window.location.pathname?.startsWith("/fr/")?"/fr":"")+"/preparation/numerique/#postal="+encodeURIComponent(postal),window.location.origin).href;
   function updateShareLink(postal){
     // Only the normalized postcode is shareable; no form fields ever enter the URL.
     byId("share-postal").hidden=!postal;byId("share-info").hidden=!postal;
@@ -91,7 +91,17 @@
     try{await navigator.clipboard.writeText(url);status.textContent="Lien copié.";}
     catch{byId("share-fallback").hidden=false;const field=byId("share-url");field.value=url;field.focus();field.select();}
   });
+  function updateCompletion(){
+    const meter=byId("completion-meter");
+    if(!meter)return;
+    const fields=[...inputMap.values()];
+    const count=fields.filter(input=>input.value.trim()).length+(normalizePostal(byId("postal").value)?1:0);
+    const percent=Math.round(100*count/(fields.length+1));
+    meter.value=percent;
+    byId("completion-value").textContent=percent+" %";
+  }
   function showStep(n,focus=true){
+    updateCompletion();
     dismissSuggestions();
     currentStep=n;maxStep=Math.max(maxStep,n);
     byId("mobile-progress").textContent="Étape "+(n+1)+" sur 5 : "+stepNames[n];
@@ -136,6 +146,7 @@
     entries.forEach(([key,value])=>{const input=inputMap.get(key);if(input)input.value=value.slice(0,input.maxLength);});
     origins.set(id,{entries:entries.map(([k])=>[k,inputMap.get(k)?.value||""]),source:item.source,historical,edited:false});
     showSource(id,item);
+    updateCompletion();
     return true;
   }
   async function completePlacePhone(id,item,selection){
@@ -146,7 +157,7 @@
       const data=await res.json();
       if(origins.get(id)===selection&&!selection.edited&&typeof data.phone==="string"&&data.phone){
         const phone=inputMap.get(id+"-2");if(phone.value)return;
-        phone.value=data.phone;selection.entries=selection.entries.map(([k,v])=>[k,k===id+"-2"?data.phone:v]);
+        phone.value=data.phone;updateCompletion();selection.entries=selection.entries.map(([k,v])=>[k,k===id+"-2"?data.phone:v]);
       }
     }catch{}
   }
@@ -258,6 +269,7 @@
           if(selectMap.has(id))selectMap.get(id).select.value="";
           if(origins.has(id)){const origin=origins.get(id);origin.edited=true;if(origin.source!=="https://www.geoapify.com/")sourceMap.get(id).textContent="";}
           if(id==="power"&&currentStep===3)renderManualPreview();
+          updateCompletion();
         });
         wrap.append(l,input);attachAutocomplete(id,input,label,wrap);fields.append(wrap);
       });
@@ -361,7 +373,7 @@
           }else if(fold(existing)===fold(item.name)&&fields.includes("Téléphone")){
             const index=fields.indexOf("Téléphone"),address=inputMap.get(kind+"-1")?.value.trim(),phone=inputMap.get(kind+"-"+index);
             if(phone&&!phone.value&&item.phone&&fold(address)===fold(item.address)){
-              phone.value=item.phone;showSource(kind,item);if(origin){origin.source=item.source;origin.entries=origin.entries.map(([k,v])=>[k,k===kind+"-"+index?item.phone:v]);}count++;
+              phone.value=item.phone;updateCompletion();showSource(kind,item);if(origin){origin.source=item.source;origin.entries=origin.entries.map(([k,v])=>[k,k===kind+"-"+index?item.phone:v]);}count++;
             }
           }
         }
@@ -370,6 +382,7 @@
     }catch{note.textContent="Recherche indisponible. Vous pouvez continuer sans celle-ci.";}
     finally{button.disabled=false;}
   });
+  byId("postal").addEventListener("input",updateCompletion);
   updateShareLink("");
   showStep(0,false);
   // Accept the existing InfoCivic query format as well, then canonicalize to a fragment.
