@@ -68,9 +68,33 @@
   const byId=id=>document.getElementById(id);
   let currentStep=0, maxStep=0, locationLabel="Non renseignée";
   const steps=["lookup-title","services-title","contacts-title","manual-title","download-title"];
+  const stepNames=["Localisation","Services","Rassemblement","À compléter","Téléchargement"];
+  const normalizePostal=value=>{
+    const postal=String(value||"").trim().toUpperCase().replace(/\s/g,"");
+    return /^[GHJ][0-9][ABCEGHJKLMNPRSTVWXYZ][0-9][ABCEGHJKLMNPRSTVWXYZ][0-9]$/.test(postal)?postal:"";
+  };
+  const postalLink=postal=>new URL("/preparation/numerique/#postal="+encodeURIComponent(postal),window.location.origin).href;
+  function updateShareLink(postal){
+    // Only the normalized postcode is shareable; no form fields ever enter the URL.
+    byId("share-postal").hidden=!postal;byId("share-info").hidden=!postal;
+    byId("share-status").textContent="";byId("share-fallback").hidden=true;
+    if(postal&&window.history?.replaceState)window.history.replaceState(null,"",postalLink(postal));
+  }
+  byId("share-postal").addEventListener("click",async()=>{
+    if(!searchPostal)return;
+    const url=postalLink(searchPostal),status=byId("share-status");
+    byId("share-fallback").hidden=true;status.textContent="";
+    if(navigator.share){
+      try{await navigator.share({title:"InfoCivic | Plan d’urgence numérique",url});return;}
+      catch(error){if(error?.name==="AbortError")return;}
+    }
+    try{await navigator.clipboard.writeText(url);status.textContent="Lien copié.";}
+    catch{byId("share-fallback").hidden=false;const field=byId("share-url");field.value=url;field.focus();field.select();}
+  });
   function showStep(n,focus=true){
     dismissSuggestions();
     currentStep=n;maxStep=Math.max(maxStep,n);
+    byId("mobile-progress").textContent="Étape "+(n+1)+" sur 5 : "+stepNames[n];
     for(let i=0;i<steps.length;i++){
       byId("step-"+i).hidden=i!==n;
       const btn=byId("progress-"+i);
@@ -90,6 +114,7 @@
   for(let i=1;i<steps.length;i++)byId("back-"+i).addEventListener("click",()=>showStep(i-1));
   for(let i=1;i<steps.length-1;i++)byId("next-"+i).addEventListener("click",()=>showStep(i+1));
   byId("skip-location").addEventListener("click",()=>{onlinePlaces=false;updateOnlineControls();showStep(1);});
+  byId("skip-download").addEventListener("click",()=>showStep(4));
   byId("change-location").addEventListener("click",()=>showStep(0));
   byId("review-services").addEventListener("click",()=>showStep(1));
   for(const n of [1,2])byId("places-enabled-"+n).addEventListener("click",()=>{
@@ -278,8 +303,8 @@
     else entry.select.value="";
   }
   form.addEventListener("submit",async e=>{
-    e.preventDefault();const postal=byId("postal").value.toUpperCase().replace(/ /g,"");
-    if(!/^[GHJ][0-9][ABCEGHJKLMNPRSTVWXYZ][0-9][ABCEGHJKLMNPRSTVWXYZ][0-9]$/.test(postal)){
+    e.preventDefault();const postal=normalizePostal(byId("postal").value);
+    if(!postal){
       status.textContent="Entrez un code postal valide du Québec (ex. H7N 1A1).";return;
     }
     if(origins.size&&!window.confirm("Actualiser les suggestions de recherche ? Vos champs modifiés ou remplis à la main seront conservés."))return;
@@ -302,6 +327,7 @@
       for(const id of ["pharmacy","radio"]){if(services[id])applySuggestion(id,services[id],false);}
       locationLabel=postal.slice(0,3)+" "+postal.slice(3);
       byId("location-summary").textContent=locationLabel;
+      byId("postal").value=locationLabel;updateShareLink(postal);
       const distanceNote=data.location_status==="postal_centroid"?"Distances estimées à vol d’oiseau depuis le centre du code postal.":"Coordonnées du code postal indisponibles : pistes du secteur, sans distance calculée.";
       const aiNote=data.search_status==="lookup_unavailable"?" Certains services n’ont pas pu être trouvés. Vous pouvez les compléter à la main.":"";
       byId("service-status").textContent=distanceNote+aiNote;
@@ -344,7 +370,15 @@
     }catch{note.textContent="Recherche indisponible. Vous pouvez continuer sans celle-ci.";}
     finally{button.disabled=false;}
   });
+  updateShareLink("");
   showStep(0,false);
+  // Accept the existing InfoCivic query format as well, then canonicalize to a fragment.
+  const linkedPostal=normalizePostal(new URLSearchParams(window.location.hash.slice(1)).get("postal")||new URLSearchParams(window.location.search).get("postal"));
+  if(linkedPostal){
+    byId("postal").value=linkedPostal.slice(0,3)+" "+linkedPostal.slice(3);
+    if(window.history?.replaceState)window.history.replaceState(null,"",postalLink(linkedPostal));
+    form.requestSubmit();
+  }
   function documentData(){
     return groups.map(g=>({title:g.title,hint:g.hint,rows:g.rows.map(([id,title,...labels])=>({
       title,fields:labels.map((label,j)=>({label,value:manualValues.get(id+"-"+j)||inputMap.get(id+"-"+j)?.value.trim()||""})),

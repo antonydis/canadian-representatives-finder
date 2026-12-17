@@ -107,3 +107,7 @@ Sources: Radio-Canada frequency directory (https://assistance.radio-canada.ca/hc
 and CRTC report (https://crtc.gc.ca/eng/publications/reports/rp120309a.htm).
 Reception is not guaranteed; other regions use optional sourced web lookup.
 No alternate or municipal-service field; the general 311 entry remains among useful numbers.
+
+## Shareable location and mobile layout
+
+A shared location URL uses `/preparation/numerique/#postal=H7N1A1` (the existing `?postal=` convention is accepted and canonicalized). It loads only the normal local lookup, never AI enrichment or personal fields. The fragment is not sent in the initial HTTP request; the public lookup still sends the postcode to the lookup endpoint. Web Share, clipboard and manual copy are supported. Mobile navigation shows the current stage and five numbered touch targets.

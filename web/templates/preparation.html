@@ -2,6 +2,7 @@
 <html lang="fr-CA">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
 <meta name="description" content="Préparez votre plan d'urgence numérique au Québec. Gratuit, modifiable et disponible hors ligne en PDF.">
 <title>Crises numériques | InfoCivic</title>
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
@@ -15,29 +16,30 @@
 <main>
 <nav class="crumb" aria-label="Fil d'Ariane"><a href="/">Accueil</a> / Préparation aux urgences</nav>
 <section class="hero">
-<div><h1>Crises numériques</h1><p>Créez votre plan en cas de cyberattaque ou d’interruption des services essentiels, à garder sur votre téléphone et à imprimer.</p></div>
-<aside><strong>Gratuit. Sans inscription.</strong><p>5 étapes à votre rythme. Tous les champs sont facultatifs.</p></aside>
+<div><h1>Mon plan d’urgence numérique</h1><p>Préparez votre plan en cas de cyberattaque ou de panne des services essentiels. Gardez-le sur votre téléphone ou imprimez-le.</p></div>
+<aside><strong>Gratuit, sans créer de compte.</strong></aside>
 </section>
 <nav class="progress-nav" aria-label="Étapes de préparation">
+  <p id="mobile-progress" class="mobile-progress" aria-hidden="true">Étape 1 sur 5 : Localisation</p>
   <ol id="progress">
-    <li><button id="progress-0" type="button" aria-current="step"><span>1</span>Localisation</button></li>
-    <li><button id="progress-1" type="button"><span>2</span>Services</button></li>
-    <li><button id="progress-2" type="button"><span>3</span>Rassemblement</button></li>
-    <li><button id="progress-3" type="button"><span>4</span>À compléter</button></li>
-    <li><button id="progress-4" type="button"><span>5</span>Télécharger</button></li>
+    <li><button id="progress-0" type="button" aria-label="Étape 1 : Localisation" aria-current="step"><span aria-hidden="true">1</span><span class="step-label">Localisation</span></button></li>
+    <li><button id="progress-1" type="button" aria-label="Étape 2 : Services"><span aria-hidden="true">2</span><span class="step-label">Services</span></button></li>
+    <li><button id="progress-2" type="button" aria-label="Étape 3 : Rassemblement"><span aria-hidden="true">3</span><span class="step-label">Rassemblement</span></button></li>
+    <li><button id="progress-3" type="button" aria-label="Étape 4 : À compléter"><span aria-hidden="true">4</span><span class="step-label">À compléter</span></button></li>
+    <li><button id="progress-4" type="button" aria-label="Étape 5 : Télécharger"><span aria-hidden="true">5</span><span class="step-label">Télécharger</span></button></li>
   </ol>
 </nav>
 <div id="editor">
 <section id="step-0" class="card step" aria-labelledby="lookup-title">
 <h2 id="lookup-title" tabindex="-1">1. Ma localisation</h2>
 <p>Entrez votre code postal pour trouver les services près de chez vous au Québec.</p>
-<form id="lookup"><label for="postal">Code postal</label><div class="lookup-row"><input id="postal" maxlength="7" autocomplete="postal-code" placeholder="H7N 1A1" required><button id="lookup-button" class="primary" type="submit">Rechercher</button></div></form>
-<p class="hint">Recherche facultative | <a href="/privacy?lang=fr#preparation-privacy">Confidentialité</a></p>
+<form id="lookup"><label for="postal">Code postal</label><div class="lookup-row"><input id="postal" maxlength="7" autocomplete="postal-code" autocapitalize="characters" spellcheck="false" placeholder="H7N 1A1" required><button id="lookup-button" class="primary" type="submit">Rechercher</button></div></form>
+<p class="hint">Tous les champs sont facultatifs. | <a href="/privacy?lang=fr#preparation-privacy">Confidentialité</a></p>
 <p role="status" id="lookup-status"></p>
-<div class="step-actions"><button id="skip-location" type="button">Remplir à la main</button></div>
+<div class="step-actions"><button id="skip-location" type="button">Remplir à la main</button><button id="skip-download" class="text-button" type="button">Aller au téléchargement</button></div>
 </section>
 <section id="step-1" class="card step" hidden aria-labelledby="services-title">
-<div class="step-banner"><div><strong>Votre localisation</strong><div id="location-summary">Non renseignée</div></div><button id="change-location" type="button">Modifier</button></div>
+<div class="step-banner"><div><strong>Votre localisation</strong><div id="location-summary">Non renseignée</div></div><div class="location-actions"><button id="change-location" type="button">Modifier</button><button id="share-postal" type="button" hidden>Partager le lien</button></div><div id="share-info" class="share-info" hidden><p class="hint">Le lien contient uniquement le code postal, pas votre plan.</p><p id="share-status" role="status" class="hint"></p><div id="share-fallback" hidden><label for="share-url">Lien à copier</label><input id="share-url" type="url" readonly></div></div></div>
 <h2 id="services-title" tabindex="-1">2. Mes services essentiels</h2>
 <p>Nous avons présélectionné les services disponibles. Vous pouvez changer le choix ou modifier les renseignements. La liste des urgences est partielle. Vérifiez les coordonnées, les heures d’ouverture et le territoire desservi.</p>
 <p id="service-status" class="hint" role="status"></p>

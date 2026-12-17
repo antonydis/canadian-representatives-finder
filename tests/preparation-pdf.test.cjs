@@ -1,6 +1,11 @@
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 global.window=global;
+global.location={origin:"https://infocivic.ca",hash:"#postal=h7n1a1",search:""};
+let replacedUrl="",submitted=0,sharedUrl="";
+global.history={replaceState:(_state,_title,url)=>{replacedUrl=url;}};
+Object.defineProperty(global,"navigator",{configurable:true,value:{clipboard:{writeText:async url=>{sharedUrl=url;}}}});
+
 const nodes=new Map();
 class E {
  constructor(){this.children=[];this.value="";this.handlers={};this.maxLength=100;this.attributes={};this.hidden=false;}
@@ -14,7 +19,9 @@ class E {
  focus(){}
  scrollIntoView(){}
  remove(){}
- click(){this.handlers.click?.();}
+ click(){return this.handlers.click?.();}
+ requestSubmit(){submitted++;}
+ select(){}
 }
 global.document={createElement:()=>new E(),createTextNode:text=>text,getElementById:id=>{
  if(!nodes.has(id))nodes.set(id,new E());return nodes.get(id);
@@ -32,6 +39,7 @@ require("../web/static/js/preparation-pdf.js");
 require("../web/static/js/preparation.js");
 (async()=>{
  const byId=id=>document.getElementById(id);
+ assert.equal(submitted,1);assert.equal(byId("postal").value,"H7N 1A1");assert.equal(replacedUrl,"https://infocivic.ca/preparation/numerique/#postal=H7N1A1");
  assert.equal(byId("step-0").hidden,false);assert.equal(byId("step-1").hidden,true);
  byId("skip-location").click();assert.equal(byId("step-1").hidden,false);
  byId("next-1").click();assert.equal(byId("progress-2").attributes["aria-current"],"step");
@@ -63,6 +71,14 @@ require("../web/static/js/preparation.js");
  };
  await byId("lookup").handlers.submit({preventDefault(){}});
  assert.equal(byId("step-1").hidden,false);assert.equal(byId("hospital-choices").children.length,3);
+ assert.equal(byId("share-postal").hidden,false);
+ assert.equal(byId("mobile-progress").textContent,"Étape 2 sur 5 : Services");
+ await byId("share-postal").click();assert.equal(sharedUrl,"https://infocivic.ca/preparation/numerique/#postal=H7N1A1");
+ assert.equal(byId("share-status").textContent,"Lien copié.");
+ global.navigator.share=async()=>{const e=new Error();e.name="AbortError";throw e;};
+ sharedUrl="";await byId("share-postal").click();assert.equal(sharedUrl,"");
+ delete global.navigator.share;
+
  assert.equal(byId("hospital-0").value,"Hôpital A");assert.equal(byId("hospital-choices").value,"0");
  byId("hospital-0").value="Hôp";byId("hospital-0").handlers.input();
  assert.equal(byId("hospital-0-list").children.length,2);
@@ -135,6 +151,7 @@ require("../web/static/js/preparation.js");
  const edited=Buffer.from(await output.arrayBuffer()).toString();
  assert(edited.includes(Buffer.from("Contact Exemple","latin1").toString("hex")));
  assert(edited.includes(Buffer.from("Banque Exemple","latin1").toString("hex")));
+ await byId("share-postal").click();assert.equal(sharedUrl,"https://infocivic.ca/preparation/numerique/#postal=H7N1A1");
  byId("progress-3").click();byId("manual-clear").click();
  assert(!previewText(preview).includes("Contact Exemple"));
  assert(previewText(preview).includes("Hydro-Québec"));
