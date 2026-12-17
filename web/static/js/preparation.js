@@ -344,6 +344,7 @@
       const aiNote=data.search_status==="lookup_unavailable"?" Certains services n’ont pas pu être trouvés. Vous pouvez les compléter à la main.":"";
       byId("service-status").textContent=distanceNote+aiNote;
       status.textContent="Recherche terminée.";
+      updateCompletion();
       if(currentStep===0)showStep(1);
       else if(currentStep===3)renderManualPreview();
     }catch{status.textContent="La recherche est indisponible. Vous pouvez toujours remplir et télécharger votre plan à la main.";}
@@ -383,6 +384,7 @@
     finally{button.disabled=false;}
   });
   byId("postal").addEventListener("input",updateCompletion);
+  document.querySelector?.(".language-picker")?.addEventListener("keydown",event=>{if(event.key==="Escape"){const picker=event.currentTarget;picker.open=false;picker.querySelector("summary")?.focus();}});
   updateShareLink("");
   showStep(0,false);
   // Accept the existing InfoCivic query format as well, then canonicalize to a fragment.
