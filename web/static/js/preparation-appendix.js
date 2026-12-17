@@ -1,4 +1,4 @@
-/* The official pages are copied intact after the personal plan; all processing is local. */
+/* Keep the original government PDF as the base; insert personal pages before it locally. */
 (function(root){
   "use strict";
   root.PlanAppendix={async merge(personal,lang){
@@ -6,8 +6,13 @@
     const original=root.PreparationAnnexes?.[lang];
     if(!lib||!original)throw new Error("Official checklist unavailable");
     const plan=await lib.PDFDocument.load(personal);
-    const annex=await lib.PDFDocument.load(original);
-    for(const page of await plan.copyPages(annex,annex.getPageIndices()))plan.addPage(page);
-    return plan.save();
+    const annex=await lib.PDFDocument.load(original,{updateMetadata:false});
+    // Do not copy or redraw official pages. Keep their original page objects, fonts,
+    // content streams and document resources, and insert only the InfoCivic pages.
+    const pages=await annex.copyPages(plan,plan.getPageIndices());
+    pages.forEach((page,index)=>annex.insertPage(index,page));
+    annex.setTitle(lang==="en"?"InfoCivic - My digital emergency plan":"InfoCivic - Mon plan d’urgence numérique");
+    annex.setAuthor("InfoCivic");
+    return annex.save({useObjectStreams:false});
   }};
 })(typeof window==="undefined"?globalThis:window);

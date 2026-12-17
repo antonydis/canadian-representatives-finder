@@ -98,21 +98,24 @@
           line(cmd,x,y+height-2,w,"0.87 0.89 0.91",.45);
         }};
       });
-      const qr={height:79,draw(cmd,x,y){
-        const matrix=qrMatrices[lang]||qrMatrices.fr,unit=1.75,size=(matrix.length+8)*unit;
-        const left=W-margin-size,top=y+3;
-        rect(cmd,left,top,size,size,white);
-        matrix.forEach((row,i)=>Array.from(row).forEach((bit,j)=>{if(bit==="1")rect(cmd,left+(j+4)*unit,top+(i+4)*unit,unit,unit,"0 0 0");}));
-        const label=t("Créer ou partager ce plan"),annex=t("Annexe : liste de vérification officielle, Gouvernement du Canada. InfoCivic est indépendant.");
-        text(cmd,left-width(label,9,true)-8,top+23,label,9,true,navy);
-        lines(cmd,x,top+45,wrap(annex,left-x-10,8),8,10,false,muted);
-      }};
-      return [h,...cells,qr];
+      return [h,...cells];
     }
-    function paginate(blocks,x){
+    // Fixed footer callout, aligned to the page grid and separated from emergency numbers.
+    const qrTop=680;
+    function drawSharing(cmd){
+      const matrix=qrMatrices[lang]||qrMatrices.fr,unit=1.85,size=(matrix.length+8)*unit;
+      const left=W-margin-size,top=qrTop;
+      rect(cmd,left,top,size,size,white);
+      matrix.forEach((row,i)=>Array.from(row).forEach((bit,j)=>{if(bit==="1")rect(cmd,left+(j+4)*unit,top+(i+4)*unit,unit,unit,"0 0 0");}));
+      const label=t("Créer ou partager ce plan");
+      text(cmd,left-width(label,9,true)-9,top+size/2-2,label,9,true,navy);
+      text(cmd,left-width("infocivic.ca",8)-9,top+size/2+11,"infocivic.ca",8,false,muted);
+      lines(cmd,margin,top+size/2-2,wrap(t("Page suivante : liste de vérification officielle du gouvernement du Canada."),235,9),9,12,false,muted);
+    }
+    function paginate(blocks,x,limit=bottom){
       const output=[[]];let y=top;
       for(const block of blocks){
-        if(y+block.height>bottom&&y>top){output.push([]);y=top;}
+        if(y+block.height>limit&&y>top){output.push([]);y=top;}
         block.draw(output[output.length-1],x,y);y+=block.height;
       }
       return output;
@@ -144,17 +147,17 @@
     const num=numberBlocks();
     if(serviceEnd<=bottom){
       drawRows(left,margin,serviceTop,content);drawRows(right,margin+cw+gap,serviceTop,content);
-      if(serviceEnd+12+height(num)<=bottom){
+      if(serviceEnd+12+height(num)<=qrTop-10){
         drawRows(num,margin,serviceEnd+12,content);
         pages.push({content,subtitle:t("Services essentiels et numéros utiles")});
       }else{
         pages.push({content,subtitle:t("Services essentiels")});
-        for(const commands of paginate(num,margin))pages.push({content:commands,subtitle:t("Numéros utiles")});
+        for(const commands of paginate(num,margin,qrTop-10))pages.push({content:commands,subtitle:t("Numéros utiles")});
       }
     }else{
       // Unusually long entries are never clipped; use continuation pages before the numbers.
       compose(sections[0],[],t("Services essentiels"));
-      for(const commands of paginate(num,margin))pages.push({content:commands,subtitle:t("Numéros utiles")});
+      for(const commands of paginate(num,margin,qrTop-10))pages.push({content:commands,subtitle:t("Numéros utiles")});
     }
     const date=new Date().toISOString().slice(0,10);
     const objects=["<< /Type /Catalog /Pages 2 0 R >>","", "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>","<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"];
@@ -172,6 +175,7 @@
       text(cmd,margin,90,subtitle,10.2,false,muted);
       line(cmd,margin,100,W-2*margin,navy,.9);
       cmd.push(...content);
+      if(i===pages.length-1)drawSharing(cmd);
       line(cmd,margin,H-33,W-2*margin,rule,.6);
       text(cmd,margin,H-21,t("InfoCivic | Ressource indépendante | Centre canadien pour la cybersécurité (ITSAP.10.009)"),7.6,false,muted);
       text(cmd,margin,H-10,t("Préparé le ")+date+t(" | Vérifiez les coordonnées. Gardez une copie sur papier et sur votre appareil."),7.7,false,muted);

@@ -16,10 +16,10 @@
       ["contact1","Proche 1","Nom","Téléphone"],["contact2","Proche 2","Nom","Téléphone"],["contact3","Proche 3","Nom","Téléphone"],["outside","Contact hors région","Nom","Ville","Téléphone"]]},
     {title:"Nos lieux de rassemblement",hint:"Choisissez deux endroits sûrs connus de tous, dont un hors du quartier.",rows:[
       ["meeting1","Près du domicile","Nom","Adresse"],["meeting2","Hors du quartier","Nom","Adresse"]]},
-    {title:"Notre communication",hint:"Convenez d’un moyen alternatif et d’heures de contact. Choisissez un mot de sécurité familial à garder séparément.",rows:[
-      ["communication","Canaux et horaires","Moyen principal","Moyen alternatif","Heures convenues"]]},
+    {title:"Comment rester en contact",hint:"Si les appels ou Internet ne fonctionnent plus, convenez d’un autre moyen de contact (ex. SMS si disponibles) et d’une heure pour réessayer.",rows:[
+      ["communication","Notre plan de contact","Autre moyen de contact","Heure pour réessayer"]]},
     {title:"Finances et fournisseurs",hint:"Notez les numéros officiels, sans inscrire de numéro de compte ni de NIP.",rows:[
-      ["bank1","Institution financière","Nom","Téléphone"],["bank2","Institution de rechange","Nom","Téléphone"],["power","Électricité (pannes)","Nom","Téléphone"],["internet","Internet / téléphonie","Nom","Téléphone"],["insurance","Assurances","Nom","Téléphone"]]},
+      ["bank1","Institution financière","Nom","Téléphone"],["bank2","Deuxième banque ou caisse (facultatif)","Nom","Téléphone"],["power","Électricité (pannes)","Nom","Téléphone"],["internet","Internet / téléphonie","Nom","Téléphone"],["insurance","Assurances","Nom","Téléphone"]]},
     {title:"Besoins médicaux",hint:"Prévoyez avec votre professionnel de santé une solution si un appareil ou un service devient indisponible.",rows:[
       ["medical","Besoins particuliers","Médicaments / dose / consignes"],["care","Personne-ressource","Nom","Téléphone"]]}
   ];
@@ -261,7 +261,7 @@
           const option=optionsMap.get(id)?.[Number(select.value)];
           if(select.value===""||!option)return;
           if(!applySuggestion(id,option.item,option.historical,true))select.value="";
-          if(id==="power"&&currentStep===3)renderManualPreview();
+          if(id==="power"&&currentStep===4)renderNumbers();
         });
         f.append(choice);
       }
@@ -272,7 +272,7 @@
         input.addEventListener("input",()=>{
           if(selectMap.has(id))selectMap.get(id).select.value="";
           if(origins.has(id)){const origin=origins.get(id);origin.edited=true;if(origin.source!=="https://www.geoapify.com/")sourceMap.get(id).textContent="";}
-          if(id==="power"&&currentStep===3)renderManualPreview();
+          if(id==="power"&&currentStep===4)renderNumbers();
           updateCompletion();
         });
         wrap.append(l,input);attachAutocomplete(id,input,label,wrap);fields.append(wrap);
@@ -438,8 +438,8 @@
     form.requestSubmit();
   }
   function documentData(){
-    return groups.map(g=>({title:g.title,hint:g.hint,rows:g.rows.map(([id,title,...labels])=>({
-      title,fields:labels.map((label,j)=>({label,value:manualValues.get(id+"-"+j)||inputMap.get(id+"-"+j)?.value.trim()||""})),
+    return groups.map(g=>({title:g.title,hint:g.hint,rows:g.rows.filter(([id])=>id!=="power").map(([id,title,...labels])=>({
+      id,title,fields:labels.map((label,j)=>({label,value:manualValues.get(id+"-"+j)||inputMap.get(id+"-"+j)?.value.trim()||""})),
       source:origins.has(id)&&(!origins.get(id).edited||origins.get(id).source==="https://www.geoapify.com/")&&origins.get(id).source?(origins.get(id).source==="https://www.geoapify.com/"?"Geoapify, © OpenStreetMap (openstreetmap.org/copyright)":new URL(origins.get(id).source).hostname):""
     }))}));
   }
@@ -458,7 +458,7 @@
         const group=data[index],section=el("section","","paper-section");
         section.append(el("h4",t(group.title)));
         for(const [rowIndex,row] of group.rows.entries()){
-          const id=groups[index].rows[rowIndex][0];
+          const id=row.id;
           const block=el("div","","paper-row");block.append(el("h5",t(row.title)));
           for(const [j,field] of row.fields.entries()){
             const wide=field.label==="Médicaments / dose / consignes";
