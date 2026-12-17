@@ -5,6 +5,7 @@
   const pathLocale=window.location.pathname?.split("/")[1];
   let lang=i18n?.languages?.[pathLocale]?pathLocale:"fr";
   const t=s=>i18n?.t(s,lang)??s;
+  const fieldName=(label,id)=>i18n?.fieldLabel?.(label,id,lang)??t(label);
   const fontPromises=new Map();
   const loadFont=(extended=false)=>{
     const name=extended?"preparation-cjk-extended.js":"preparation-cjk.js";
@@ -297,7 +298,7 @@
         f.append(choice);
       }
       labels.forEach((label,j)=>{
-        const wrap=el("div","","field"), l=el("label",t(label)), input=el("input");
+        const wrap=el("div","","field"), l=el("label",fieldName(label,id)), input=el("input");
         input.id=id+"-"+j;l.htmlFor=input.id;input.maxLength=label==="Adresse"||label==="Nom"||id==="medical"?200:100;input.autocomplete="off";
         input.type=label==="Téléphone"?"tel":"text";inputMap.set(id+"-"+j,input);
         input.addEventListener("input",()=>{
@@ -510,9 +511,9 @@
             const line=el("div","","paper-field"+(wide?" paper-field-wide":""));
             const editable=manualEditing&&(index===1||index===3||(index===4&&id!=="power"));
             if(editable){
-              const key=id+"-"+j,input=el("input"),label=el("label",t(field.label)+(lang==="fr"?" :":":"),"paper-field-label");
+              const key=id+"-"+j,input=el("input"),label=el("label",fieldName(field.label,id)+(lang==="fr"?" :":":"),"paper-field-label");
               input.id="manual-"+key;label.htmlFor=input.id;
-              input.setAttribute("aria-label",t(row.title)+": "+t(field.label));
+              input.setAttribute("aria-label",t(row.title)+": "+fieldName(field.label,id));
               input.setAttribute("autocomplete","off");input.type=field.label==="Téléphone"?"tel":"text";
               input.maxLength=100;input.value=field.value;
               input.addEventListener("input",()=>{
@@ -522,7 +523,7 @@
               });
               line.className+=" paper-edit-field";line.append(label,input);
             }else{
-              line.append(el("span",t(field.label)+(lang==="fr"?" :":":"),"paper-field-label"),el("span",field.value,"paper-field-value"));
+              line.append(el("span",fieldName(field.label,id)+(lang==="fr"?" :":":"),"paper-field-label"),el("span",field.value,"paper-field-value"));
             }
             if(wide&&!field.value)for(let i=0;i<3;i++)line.append(el("span","","paper-field-value"));
             block.append(line);
@@ -545,7 +546,7 @@
   async function download(){
     const downloadLang=lang;
     try{
-      const data=documentData().map(g=>({...g,title:t(g.title),hint:t(g.hint),rows:g.rows.map(r=>({...r,title:t(r.title),fields:r.fields.map(f=>({...f,label:t(f.label)}))}))}));
+      const data=documentData().map(g=>({...g,title:t(g.title),hint:t(g.hint),rows:g.rows.map(r=>({...r,title:t(r.title),fields:r.fields.map(f=>({...f,label:fieldName(f.label,r.id)}))}))}));
       const nums=usefulNumbers();
       const fontTask=prepareFont(data,nums);if(fontTask)await fontTask;
       const personal=P.build(data,nums,downloadLang);

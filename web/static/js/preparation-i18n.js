@@ -777,8 +777,8 @@ const other={
     "Notre plan de contact": "我们的联系计划",
     "Autre moyen de contact": "备用联系方式",
     "Heure pour réessayer": "再次联系时间",
-    "Finances et fournisseurs": "金融机构与供应商",
-    "Notez les numéros officiels, sans inscrire de numéro de compte ni de NIP.": "记录官方电话号码，不要记录账号或 PIN。",
+    "Finances et fournisseurs": "金融机构与服务提供商",
+    "Notez les numéros officiels, sans inscrire de numéro de compte ni de NIP.": "记录官方电话号码。请勿在本表填写银行账号或 PIN；请另行妥善保管银行账户资料。",
     "Institution financière": "金融机构",
     "Deuxième banque ou caisse (facultatif)": "第二家银行或信用合作社（可选）",
     "Électricité (pannes)": "电力（停电）",
@@ -789,7 +789,7 @@ const other={
     "Besoins particuliers": "特殊需求",
     "Médicaments / dose / consignes": "药物 / 剂量 / 使用说明",
     "Personne-ressource": "协助联系人",
-    "Danger immédiat, incendie, urgence médicale": "人身安全受到紧迫威胁、火灾或医疗急救",
+    "Danger immédiat, incendie, urgence médicale": "紧急情况：警察、消防和医疗急救",
     "811, option 1": "811，选项 1",
     "811, option 2": "811，选项 2",
     "Conseils de santé non urgents (Info-Santé)": "非紧急医疗咨询（Info-Santé）",
@@ -890,5 +890,6 @@ const metadata=(locale)=>{
   url:"https://infocivic.ca/"+lang+"/preparation/numerique/",ogLocale,
   alternates:Object.keys(shareCopy).filter(l=>l!==lang).map(l=>shareCopy[l][0])};
 };
-root.PreparationI18n={...dictionaries,languages,tags,t,metadata,stage:(n,l,step)=>({fr:'Étape '+n+' sur 5 : ',en:'Step '+n+' of 5: ',es:'Paso '+n+' de 5: ',pt:'Etapa '+n+' de 5: ',tl:'Hakbang '+n+' sa 5: ',zh:'第 '+n+' 步，共 5 步：'}[l]||'')+t(step,l)};
+const fieldLabel=(label,id,l)=>l==='zh'&&label==='Nom'&&/^(contact[123]|outside|care)$/.test(id)?'姓名':t(label,l);
+root.PreparationI18n={...dictionaries,languages,tags,t,metadata,fieldLabel,stage:(n,l,step)=>({fr:'Étape '+n+' sur 5 : ',en:'Step '+n+' of 5: ',es:'Paso '+n+' de 5: ',pt:'Etapa '+n+' de 5: ',tl:'Hakbang '+n+' sa 5: ',zh:'第 '+n+' 步，共 5 步：'}[l]||'')+t(step,l)};
 })(typeof window==="undefined"?globalThis:window);

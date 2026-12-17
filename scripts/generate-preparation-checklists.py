@@ -4,6 +4,7 @@ import fitz
 from fontTools.ttLib import TTFont
 from fontTools import subset
 import tempfile
+import sys
 ROOT=Path(__file__).resolve().parents[1]
 rows=[r.split('\t') for r in (ROOT/'data/preparation-translations/checklist.tsv').read_text().splitlines()]
 assert all(len(r)==4 for r in rows)
@@ -15,6 +16,7 @@ with tempfile.TemporaryDirectory() as td:
         f=TTFont('/usr/share/fonts/opentype/noto/NotoSansCJK-'+weight+'.ttc',fontNumber=2)
         sub=subset.Subsetter(options=subset.Options(retain_gids=True));sub.populate(text=''.join(r[3] for r in rows)+source+pdfsource+'Infocivic0123456789 /');sub.subset(f);f.save(Path(td)/(weight+'.otf'))
     for i,lang in enumerate(['es','pt','tl','zh']):
+        if len(sys.argv)>1 and lang not in sys.argv[1:]:continue
         d=[r[i] for r in rows]; doc=fitz.open()
         paths=[str(Path(td)/(w+'.otf')) if lang=='zh' else '/usr/share/fonts/truetype/noto/NotoSans-'+w+'.ttf' for w in ('Regular','Bold')]
         fonts=[fitz.Font(fontfile=p) for p in paths]
@@ -23,10 +25,26 @@ with tempfile.TemporaryDirectory() as td:
             for word in s.split():
                 if line and f.text_length(line+' '+word,fontsize=size)<=w:line+=' '+word;continue
                 if line:out.append(line);line=''
-                for c in word:
-                    if line and f.text_length(line+c,fontsize=size)>w:out.append(line);line=''
+                for j,c in enumerate(word):
+                    tail=''
+                    if lang=='zh':
+                        for nxt in word[j+1:]:
+                            if nxt not in '，。！？；：、）】》」』”’％':break
+                            tail+=nxt
+                        if c in '（【《「『“‘' and j+1<len(word):tail+=word[j+1]
+                    if line and f.text_length(line+c+tail,fontsize=size)>w:out.append(line);line=''
                     line+=c
             if line:out.append(line)
+            if lang=='zh':
+                # Chinese punctuation must not start or end a line incorrectly.
+                closing='，。！？；：、）】》」』”’％'
+                opening='（【《「『“‘'
+                for j in range(len(out)-1):
+                    while len(out[j])>1 and (out[j][-1] in opening or out[j+1][0] in closing):
+                        # Move the previous character (and any trailing punctuation) together.
+                        k=len(out[j])-1
+                        while k>0 and out[j][k] in closing:k-=1
+                        out[j],out[j+1]=out[j][:k],out[j][k:]+out[j+1]
             return out
         def text(page,x,y,s,size=10,bold=False,color=ink):
             page.insert_text((x,y),s,fontsize=size,fontname=['NotoRegular','NotoBold'][bold],color=color)
@@ -66,6 +84,6 @@ with tempfile.TemporaryDirectory() as td:
             p.insert_link({'kind':fitz.LINK_URI,'from':fitz.Rect(30,fy-9,30+fonts[1].text_length("cyber.gc.ca",fontsize=8),fy+2),'uri':pdfsource})
             text(p,550,778,f'{n} / 2',8,True,navy)
         doc.set_metadata({'title':d[0],'author':'InfoCivic','subject':d[1]})
-        doc.subset_fonts()
+        if lang!='zh':doc.subset_fonts()  # CJK fonts are already subset with retained glyph IDs.
         dest=ROOT/'web/static/checklists'/f'{lang}.pdf';doc.save(dest,garbage=4,deflate=True)
         print(dest.name,dest.stat().st_size)

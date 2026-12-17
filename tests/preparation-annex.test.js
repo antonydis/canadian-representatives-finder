@@ -38,7 +38,7 @@ for(const lang of ["es","pt","tl","zh"])test("Complete translated checklist and 
  for(const l of Object.keys(i.languages))assert(html.includes('data-language="'+l+'"'));
  const source=Buffer.from(context.PreparationAnnexes[lang],"base64");
  assert.equal((await PDFDocument.load(source)).getPageCount(),2);
- const groups=rawGroups.map(g=>({title:t(g.title),hint:t(g.hint),rows:g.rows.filter(r=>r[0]!=="power").map(([id,title,...labels])=>({id,title:t(title),fields:labels.map(label=>({label:t(label),value:id==="hospital"&&label==="Nom"?"Hôpital de Saint-Eustache":lang==="zh"&&id==="contact1"&&label==="Nom"?"张伟":""}))}))}));
+ const groups=rawGroups.map(g=>({title:t(g.title),hint:t(g.hint),rows:g.rows.filter(r=>r[0]!=="power").map(([id,title,...labels])=>({id,title:t(title),fields:labels.map(label=>({label:i.fieldLabel(label,id,lang),value:id==="hospital"&&label==="Nom"?"Hôpital de Saint-Eustache":lang==="zh"&&id==="contact1"&&label==="Nom"?"张伟":""}))}))}));
  const numbers=rawNumbers.map(r=>r.map(t));numbers.splice(5,0,["1 800 790-2424",t("Panne Hydro-Québec (pour ses clients)"),"pannes.hydroquebec.com"]);
  const personal=context.PlanPDF.build(groups,numbers,lang);
  const count=(await PDFDocument.load(personal)).getPageCount();
@@ -94,4 +94,13 @@ test("Social previews are localized, canonical and present before JavaScript",()
  assert.equal(distinctTitles.size,6);assert.equal(distinctDescriptions.size,6);
  const legacy=readFileSync("dist/preparation/numerique/index.html","utf8");
  assert(legacy.includes('<link rel="canonical" href="'+i.metadata("fr").url+'">'));
+});
+
+test("Chinese names use person-specific labels, preserve institution labels, and use reviewed safety copy",()=>{
+ const i=context.PreparationI18n;
+ for(const id of ["contact1","contact2","contact3","outside","care"])assert.equal(i.fieldLabel("Nom",id,"zh"),"姓名");
+ for(const id of ["hospital","meeting1","bank1"])assert.equal(i.fieldLabel("Nom",id,"zh"),"名称");
+ for(const lang of ["en","fr","es","pt","tl"])assert.equal(i.fieldLabel("Nom","contact1",lang),i.t("Nom",lang));
+ assert.equal(i.t("Mon plan d’urgence numérique","zh"),"我的数字服务中断应急计划");
+ assert.equal(i.t("Danger immédiat, incendie, urgence médicale","zh"),"紧急情况：警察、消防和医疗急救");
 });
