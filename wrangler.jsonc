@@ -18,7 +18,11 @@
   "observability": {
     "enabled": true
   },
+  "analytics_engine_datasets": [
+    {"binding": "PREP_METRICS", "dataset": "infocivic_preparation"}
+  ],
   "ratelimits": [
+    {"name": "PREP_METRICS_LIMIT", "namespace_id": "7081211", "simple": {"limit": 600, "period": 60}},
     {
       "name": "AI_USER_LIMIT",
       "namespace_id": "7081201",

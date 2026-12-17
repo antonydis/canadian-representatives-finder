@@ -5,6 +5,7 @@
   const pathLocale=window.location.pathname?.split("/")[1];
   let lang=i18n?.languages?.[pathLocale]?pathLocale:"fr";
   const t=s=>i18n?.t(s,lang)??s;
+  const metric=(name,once=false,locale=lang)=>window.PreparationMetrics?.event(name,locale,once);
   const fieldName=(label,id)=>i18n?.fieldLabel?.(label,id,lang)??t(label);
   const fontPromises=new Map();
   const loadFont=(extended=false)=>{
@@ -105,6 +106,7 @@
   }
   byId("share-postal").addEventListener("click",async()=>{
     if(!searchPostal)return;
+    metric("share_click");
     const url=postalLink(searchPostal),status=byId("share-status");
     byId("share-fallback").hidden=true;status.textContent="";
     if(navigator.share){
@@ -127,6 +129,7 @@
     updateCompletion();
     dismissSuggestions();
     currentStep=n;maxStep=Math.max(maxStep,n);
+    if(n>0)metric(["","step_services","step_meeting","step_personal","step_download"][n],true);
     byId("mobile-progress").textContent=stageText(n);
     for(let i=0;i<steps.length;i++){
       byId("step-"+i).hidden=i!==n;
@@ -442,7 +445,7 @@
       node.nodeValue=tr(node.nodeValue,node);
     }
     for(const element of document.querySelectorAll("[aria-label]"))element.setAttribute("aria-label",tr(element.getAttribute("aria-label")));
-    lang=next;document.documentElement.lang=i18n.tags[lang];
+    lang=next;metric("page_view",true);document.documentElement.lang=i18n.tags[lang];
     const meta=i18n.metadata(lang);
     document.title=meta.title;
     const setHead=(selector,attribute,value)=>document.querySelector(selector)?.setAttribute(attribute,value);
@@ -475,6 +478,7 @@
   document.querySelectorAll?.("[data-language]").forEach(a=>a.addEventListener("click",event=>{if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();changeLanguage(a.dataset.language);}));
   document.querySelector?.(".language-picker")?.addEventListener("keydown",event=>{if(event.key==="Escape"){const picker=event.currentTarget;picker.open=false;picker.querySelector("summary")?.focus();}});
   updateShareLink("");
+  metric("page_view",true);
   showStep(0,false);
   // Accept the existing InfoCivic query format as well, then canonicalize to a fragment.
   const linkedPostal=normalizePostal(new URLSearchParams(window.location.hash.slice(1)).get("postal")||new URLSearchParams(window.location.search).get("postal"));
@@ -545,6 +549,7 @@
   });
   async function download(){
     const downloadLang=lang;
+    metric("pdf_click",false,downloadLang);
     try{
       const data=documentData().map(g=>({...g,title:t(g.title),hint:t(g.hint),rows:g.rows.map(r=>({...r,title:t(r.title),fields:r.fields.map(f=>({...f,label:fieldName(f.label,r.id)}))}))}));
       const nums=usefulNumbers();
@@ -554,10 +559,12 @@
       const bytes=window.PlanAppendix?await window.PlanAppendix.merge(personal,downloadLang):personal;
       const url=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));
       const a=el("a");a.href=url;a.download=downloadLang==="fr"?"infocivic-plan-urgence.pdf":"infocivic-emergency-plan-"+downloadLang+".pdf";document.body.append(a);a.click();a.remove();
+      metric("pdf_generated",false,downloadLang);
       setTimeout(()=>URL.revokeObjectURL(url),30000);
       document.getElementById("download-status").textContent=t("PDF généré. Enregistrez-le sur votre appareil et vérifiez son ouverture hors ligne.");
-    }catch(error){document.getElementById("download-status").textContent=t(error?.message==="FONT_LOAD_FAILED"?"Certains caractères nécessitent une police supplémentaire. Connectez-vous à Internet et réessayez, ou inscrivez-les sur votre plan imprimé.":error?.message?.startsWith("Unsupported PDF character")?"Certains caractères ne peuvent pas être imprimés. Vous pouvez les inscrire sur votre plan imprimé.":"Impossible de créer le PDF. Réessayez.");}
+    }catch(error){metric("pdf_error",false,downloadLang);document.getElementById("download-status").textContent=t(error?.message==="FONT_LOAD_FAILED"?"Certains caractères nécessitent une police supplémentaire. Connectez-vous à Internet et réessayez, ou inscrivez-les sur votre plan imprimé.":error?.message?.startsWith("Unsupported PDF character")?"Certains caractères ne peuvent pas être imprimés. Vous pouvez les inscrire sur votre plan imprimé.":"Impossible de créer le PDF. Réessayez.");}
   }
   document.getElementById("print").addEventListener("click",download);
 })();
+
 

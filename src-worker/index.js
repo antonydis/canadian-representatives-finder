@@ -1,6 +1,7 @@
 import translations from "./translations.generated.json" with {type:"json"};
 import preparationDirectory from "./preparation.generated.json" with {type:"json"};
 import {preparationServices} from "./preparation.js";
+import {preparationMetrics} from "./preparation-metrics.js";
 import {preparationPlaces,placesConfigured} from "./preparation-places.js";
 import overridesA from "../data/overrides.json" with {type:"json"};
 import overridesB from "../data/mtl_borough_overrides.json" with {type:"json"};
@@ -191,6 +192,7 @@ export default {async fetch(request,env){
  if(path==="/api/health")return respond({status:"ok",platform:"cloudflare",ai_configured:!!(env.OPENAI_API_KEY&&env.AI_USER_LIMIT&&env.AI_GLOBAL_LIMIT),email_configured:!!(env.OPENAI_API_KEY&&env.EMAIL_USER_LIMIT&&env.EMAIL_GLOBAL_LIMIT),preparation_search_configured:!!(env.OPENAI_API_KEY&&env.PREP_USER_LIMIT&&env.PREP_GLOBAL_LIMIT),storage_configured:!!env.DB});
  if(path==="/api/translations"&&request.method==="GET")return respond(translations);
  if(path==="/api/councillor")return fail("not_implemented",501);
+ if(path==="/api/preparation/metrics")return preparationMetrics(request,env);
  if(path==="/api/preparation/places")return preparationPlaces(request,env);
  if(path==="/api/preparation/services")return preparationServices(request,env,preparationDirectory);
  if(path.startsWith("/api/")){

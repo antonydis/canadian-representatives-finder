@@ -12,6 +12,13 @@ const {PDFDocument}=require("pdf-lib");
   page.on("pageerror",e=>errors.push(e.message));
   page.on("request",r=>requests.push({url:r.url(),body:r.postData()}));
   const base=process.env.PREP_TEST_URL||"http://127.0.0.1:8765";
+  const metrics=[];
+  await page.route("**/api/preparation/metrics",async route=>{
+   const r=route.request();
+   assert.equal(r.method(),"POST");const body=JSON.parse(r.postData());
+   assert.deepEqual(Object.keys(body).sort(),["event","lang"]);
+   metrics.push(body);await route.fulfill({status:204});
+  });
   await page.goto(base+"/fr/preparation/numerique/");
   await page.locator("#skip-location").click();
   await page.locator("#hospital-0").fill("Hôpital exemple");
@@ -54,6 +61,12 @@ const {PDFDocument}=require("pdf-lib");
   assert.match(await page.locator("#download-title").innerText(),/Download my plan/);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
   await page.screenshot({path:"/tmp/infocivic-mobile.png",fullPage:true});
+  const onlineMetric=page.waitForRequest(r=>r.url().endsWith("/api/preparation/metrics")&&r.postData()?.includes("pdf_generated"));
+  const onlineDownload=page.waitForEvent("download");await page.locator("#print").click();await onlineDownload;await onlineMetric;
+  await page.waitForFunction(()=>document.getElementById("download-status").textContent.length>0);
+  assert(metrics.some(m=>m.lang==="en"&&m.event==="pdf_click"));
+  assert(metrics.some(m=>m.lang==="en"&&m.event==="pdf_generated"));
+  assert(metrics.some(m=>m.lang==="fr"&&m.event==="page_view"));
   for(const [locale,heading] of Object.entries({es:"Mi plan de emergencia digital",pt:"Meu plano de emergência digital",tl:"Plano ko sa pagkaantala ng digital na serbisyo",zh:"我的数字服务中断应急计划"})){
    await page.goto(base+"/"+locale+"/preparation/numerique/");
    assert.equal(await page.locator("h1").innerText(),heading);
@@ -75,6 +88,7 @@ const {PDFDocument}=require("pdf-lib");
    assert.equal(await page.locator("#hospital-0").inputValue(),"Hôpital exemple");
  }
  assert(!requests.some(r=>JSON.stringify(r).includes("PRIVATE-TEST-839")||JSON.stringify(r).includes("张伟")));
+ for(const lang of ["fr","en","es","pt","tl","zh"])assert(metrics.some(m=>m.lang===lang&&m.event==="page_view"));
  assert.deepEqual(errors,[]);
  console.log("Six languages: mobile, local draft, no personal requests, offline PDF: OK");
  }finally{await browser.close();}
