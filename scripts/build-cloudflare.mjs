@@ -41,6 +41,8 @@ mkdirSync(join(out, "api"), { recursive: true });
 writeFileSync(join(root, "src-worker/translations.generated.json"), JSON.stringify(translations));
 mkdirSync(join(out,"preparation","numerique"),{recursive:true});
 copyFileSync(join(root,"web/templates/preparation.html"),join(out,"preparation","numerique","index.html"));
+mkdirSync(join(out,"fr","preparation","numerique"),{recursive:true});
+copyFileSync(join(root,"web/templates/preparation.html"),join(out,"fr","preparation","numerique","index.html"));
 mkdirSync(join(out,"preparation","sources"),{recursive:true});
 copyFileSync(join(root,"web/templates/preparation-sources.html"),join(out,"preparation","sources","index.html"));
 const directory=buildPreparationData(root);
