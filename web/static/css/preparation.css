@@ -62,3 +62,11 @@
 .enrich-services{border-top:1px solid var(--line);padding-top:16px;margin-top:20px}
 .enrich-services .hint{margin:8px 0 0}
 @media(max-width:650px){.step-actions{position:sticky;bottom:0;z-index:5;background:white;padding:12px 0 max(12px,env(safe-area-inset-bottom));box-shadow:0 -5px 8px #fff9}.paper-row{padding:4px 0 6px}.paper-field{margin:3px 0;font-size:.82rem}.paper-preview{margin-top:14px}.enrich-services button{width:100%}}
+
+.preview-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:16px 0 8px}
+.preview-tools .hint{flex-basis:100%;margin:0;max-width:75ch}
+.paper-edit-field{display:flex;flex-direction:column;align-items:stretch;gap:3px;margin:8px 0}
+.paper-edit-field label{margin:0;color:var(--ink);font-size:.8rem}
+.paper-edit-field input{font-size:1rem;min-height:44px;padding:8px}
+.sources-links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 24px;padding:12px 4px;font-size:.86rem}
+.source-page h2{margin-top:22px}.source-page li{margin:8px 0}

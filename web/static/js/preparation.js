@@ -30,6 +30,8 @@
   ];
   const fieldKeys = {"Nom":"name","Adresse":"address","Téléphone":"phone","Fréquence":"frequency"};
   const inputMap=new Map(), sourceMap=new Map(),selectMap=new Map(),origins=new Map(),optionsMap=new Map();
+  const manualValues=new Map();
+  let manualEditing=false;
   const publicDirectory=window.PreparationDirectory||{};
   const rowMap=new Map(groups.flatMap(g=>g.rows.map(r=>[r[0],r])));
   const onlineGroups=new Set([0,2,4]);
@@ -79,7 +81,7 @@
     if(n===1)byId("enrich-services").hidden=!searchPostal;
     if(n===4){
       renderNumbers();
-      const count=[...inputMap.values()].filter(input=>input.value.trim()).length;
+      const count=[...inputMap.values()].filter(input=>input.value.trim()).length+manualValues.size;
       byId("review-summary").textContent=count?"Votre plan contient les renseignements saisis. Les autres espaces sont prêts à être complétés.":"Votre fiche est prête; vous pouvez écrire les renseignements après impression.";
     }
     if(focus){byId(steps[n]).focus(); byId("editor").scrollIntoView({block:"start",behavior:"instant"});}
@@ -345,25 +347,46 @@
   showStep(0,false);
   function documentData(){
     return groups.map(g=>({title:g.title,hint:g.hint,rows:g.rows.map(([id,title,...labels])=>({
-      title,fields:labels.map((label,j)=>({label,value:inputMap.get(id+"-"+j)?.value.trim()||""})),
+      title,fields:labels.map((label,j)=>({label,value:manualValues.get(id+"-"+j)||inputMap.get(id+"-"+j)?.value.trim()||""})),
       source:origins.has(id)&&(!origins.get(id).edited||origins.get(id).source==="https://www.geoapify.com/")&&origins.get(id).source?(origins.get(id).source==="https://www.geoapify.com/"?"Geoapify, © OpenStreetMap (openstreetmap.org/copyright)":new URL(origins.get(id).source).hostname):""
     }))}));
   }
   function renderManualPreview(){
     const data=documentData();
     const box=byId("manual-preview");
-    // Use the same fields as the PDF, but render them as non-interactive paper lines.
+    byId("manual-edit").textContent=manualEditing?"Terminer la saisie":"Remplir à l’écran (facultatif)";
+    byId("manual-edit").setAttribute("aria-expanded",String(manualEditing));
+    byId("manual-hint").hidden=!manualEditing;
+    byId("manual-clear").hidden=!manualValues.size;
+    box.classList?.toggle("paper-editing",manualEditing);
+    // Default is a paper preview; only explicit editing enables local inputs.
     const columns=[[1,2,3],[4,5]].map(indices=>{
       const column=el("div","","paper-column");
       for(const index of indices){
         const group=data[index],section=el("section","","paper-section");
         section.append(el("h4",group.title));
-        for(const row of group.rows){
+        for(const [rowIndex,row] of group.rows.entries()){
+          const id=groups[index].rows[rowIndex][0];
           const block=el("div","","paper-row");block.append(el("h5",row.title));
-          for(const field of row.fields){
+          for(const [j,field] of row.fields.entries()){
             const wide=field.label==="Médicaments / dose / consignes";
             const line=el("div","","paper-field"+(wide?" paper-field-wide":""));
-            line.append(el("span",field.label+" :","paper-field-label"),el("span",field.value,"paper-field-value"));
+            const editable=manualEditing&&(index===1||index===3||(index===4&&id!=="power"));
+            if(editable){
+              const key=id+"-"+j,input=el("input"),label=el("label",field.label+" :","paper-field-label");
+              input.id="manual-"+key;label.htmlFor=input.id;
+              input.setAttribute("aria-label",row.title+" : "+field.label);
+              input.setAttribute("autocomplete","off");input.type=field.label==="Téléphone"?"tel":"text";
+              input.maxLength=100;input.value=field.value;
+              input.addEventListener("input",()=>{
+                const value=input.value.trim();
+                if(value)manualValues.set(key,value);else manualValues.delete(key);
+                byId("manual-clear").hidden=!manualValues.size;
+              });
+              line.className+=" paper-edit-field";line.append(label,input);
+            }else{
+              line.append(el("span",field.label+" :","paper-field-label"),el("span",field.value,"paper-field-value"));
+            }
             if(wide&&!field.value)for(let i=0;i<3;i++)line.append(el("span","","paper-field-value"));
             block.append(line);
           }
@@ -375,6 +398,13 @@
     });
     box.replaceChildren(...columns);
   }
+  byId("manual-edit").addEventListener("click",()=>{
+    manualEditing=!manualEditing;renderManualPreview();
+  });
+  byId("manual-clear").addEventListener("click",()=>{
+    if(!confirm("Effacer les renseignements saisis dans cet aperçu ?"))return;
+    manualValues.clear();renderManualPreview();byId("manual-edit").focus();
+  });
   function download(){
     try{
       const bytes=P.build(documentData(),usefulNumbers());

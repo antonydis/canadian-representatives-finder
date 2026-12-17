@@ -55,12 +55,17 @@
 <div class="step-actions"><button id="back-2" type="button">Précédent</button><button id="next-2" class="primary" type="button">Continuer</button></div>
 </section>
 <section id="step-3" class="card step" hidden aria-labelledby="manual-title">
-<h2 id="manual-title" tabindex="-1">4. Ce que je remplirai à la main</h2>
-<p>Voici les espaces prévus dans votre PDF. Vous pourrez les remplir après l’impression, sans saisir vos renseignements personnels en ligne.</p>
+<h2 id="manual-title" tabindex="-1">4. Mon plan à compléter</h2>
+<p>Remplissez les espaces après l’impression ou directement à l’écran, à votre choix.</p>
+<div class="preview-tools">
+  <button type="button" id="manual-edit" aria-expanded="false" aria-controls="manual-preview">Remplir à l’écran (facultatif)</button>
+  <button type="button" id="manual-clear" class="text-button" hidden>Effacer ma saisie</button>
+  <p class="hint" id="manual-hint" hidden>Votre saisie reste dans cette page et disparaît si vous la rechargez. Les renseignements médicaux se complètent sur papier. N’inscrivez aucun numéro de compte, NIP ou mot de passe.</p>
+</div>
 <section class="paper-preview" aria-labelledby="preview-title">
   <header class="paper-preview-header"><div><span class="paper-wordmark">Infocivic</span><h3 id="preview-title">Mon plan d’urgence numérique</h3></div><span class="paper-page">Aperçu de la première page</span></header>
   <div id="manual-preview" class="paper-columns"></div>
-  <p class="paper-footer">Les lignes vides sont à remplir à la main.</p>
+  <p class="paper-footer">Les lignes vides restent disponibles pour la saisie à la main.</p>
 </section>
 <section class="power-review" aria-labelledby="power-review-title">
   <h3 id="power-review-title">Vérifier mon fournisseur d’électricité</h3>
@@ -72,7 +77,7 @@
 <section id="step-4" class="card step download" hidden aria-labelledby="download-title">
 <h2 id="download-title" tabindex="-1">5. Télécharger mon plan</h2>
 <p id="review-summary"></p>
-<p>Les renseignements personnels restent à compléter à la main dans votre plan.</p>
+<p>Complétez les lignes vides à la main, dont les besoins médicaux.</p>
 <div class="buttons"><button class="primary" type="button" id="print">Télécharger mon plan (PDF)</button></div>
 <p role="status" id="download-status"></p>
 <p class="hint">Gardez votre PDF sur votre téléphone, vérifiez son ouverture en mode avion et imprimez une copie. Protégez vos renseignements médicaux et familiaux.</p>
@@ -80,7 +85,7 @@
 <div class="step-actions"><button id="back-4" type="button">Précédent</button><button id="review-services" type="button">Revoir les services</button></div>
 </section>
 </div>
-<section class="sources"><h2>Sources et conseils</h2><p>Initiative indépendante | Données santé : <a href="https://www.donneesquebec.ca/recherche/dataset/fichiers-cartographiques-m02-des-installations-et-etablissements">M02</a> et <a href="https://www.donneesquebec.ca/recherche/dataset/fichier-horaire-des-donnees-de-la-situation-a-l-urgence">relevé des urgences</a> (Ministère de la Santé, de la Prévention et des Aînés, CC BY 4.0) | <a href="https://www.cyber.gc.ca/en/guidance/preparing-digital-disruption-itsap10009" rel="noreferrer">Centre canadien pour la cybersécurité (ITSAP.10.009)</a> | <a href="/privacy?lang=fr#preparation-privacy">Confidentialité</a>. Vérifiez les données avant utilisation.</p></section>
+<nav class="sources-links" aria-label="À propos des données"><a href="/preparation/sources/" target="_blank" rel="noopener">Sources et méthodologie</a><a href="/privacy?lang=fr" target="_blank" rel="noopener">Confidentialité</a></nav>
 <noscript>Activez JavaScript pour modifier le plan et générer les fichiers PDF localement.</noscript>
 </main>
 <footer>InfoCivic | L’essentiel, à portée de main. Même sans Internet.</footer>
