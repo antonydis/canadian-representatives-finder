@@ -128,3 +128,13 @@ InfoCivic plan labels the annex and does not imply government endorsement.
 Browser regression: tests/preparation-browser.cjs (Playwright, Chromium, local static server).
 It checks mobile overflow, language switches, local private fields, offline download
 generation and matching annex page counts. Production release requires browser validation.
+
+## v1.4.0 multilingual release candidate
+
+- Locales: `fr`, `en`, `es`, `pt` (Brazilian Portuguese), `tl` (Tagalog), `zh` (Simplified Chinese).
+- Each locale has its own URL at `/<locale>/preparation/numerique/`, localized sources page, share URL and PDF QR. Locale switches preserve the in-memory draft; the share URL still contains only the postal code.
+- Official FR/EN checklist PDFs remain untouched (SHA-256 checks). ES/PT/TL/ZH checklists are marked non-official InfoCivic translations, carry the original work title, author and source URL, and do not reproduce government logos. Review the translations with native speakers before public release.
+- Local directory names and civic addresses remain official. English uses a descriptive translation of predictable French facility descriptors, alongside the directory's name; it is not represented as a verified alternate legal name. Manually edited fields are not translated or overwritten.
+- The printer PDF uses embedded Noto Sans CJK SC for Chinese text and common personal names. The common font is loaded only when needed; extended Chinese characters can request a larger, same-origin static font. No form data is transmitted for font selection. A missing font or unsupported glyph triggers an explicit download error rather than losing characters. Once downloaded, the PDF is self-contained.
+- Source checklist translations: `data/preparation-translations/checklist.tsv`. Regenerate with `python scripts/generate-preparation-checklists.py` (PyMuPDF, FontTools, Noto fonts); original FR/EN files are not regenerated. Font assets generated using `python scripts/generate-preparation-cjk.py` and `python scripts/generate-preparation-cjk.py --extended`; license in `data/preparation-translations/noto-cjk-license.txt`.
+- Local checks: `npm run check && npm test`. Browser regression scenarios in `tests/preparation-browser.cjs` cover all six languages, mobile widths, private draft preservation and offline downloads when resources are ready. The CI workflow runs these with Chromium.

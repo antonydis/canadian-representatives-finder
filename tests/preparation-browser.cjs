@@ -51,6 +51,28 @@ const {PDFDocument}=require("pdf-lib");
   assert.match(await page.locator("#download-title").innerText(),/Download my plan/);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
   await page.screenshot({path:"/tmp/infocivic-mobile.png",fullPage:true});
-  console.log("FR/EN, mobile, local draft, no personal requests, offline PDF 4/5 pages: OK");
+  for(const [locale,heading] of Object.entries({es:"Mi plan de emergencia digital",pt:"Meu plano de emergência digital",tl:"Plano ko sa pagkaantala ng digital na serbisyo",zh:"我的数字服务中断应急计划"})){
+   await page.goto(base+"/"+locale+"/preparation/numerique/");
+   assert.equal(await page.locator("h1").innerText(),heading);
+   await page.locator("#skip-location").click();
+   await page.locator("#hospital-0").fill("Hôpital exemple");
+   await page.locator("#next-1").click();await page.locator("#next-2").click();
+   await page.locator("#manual-edit").click();
+   await page.locator("#manual-contact1-0").fill(locale==="zh"?"张伟":"PRIVATE-TEST-839");
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
+   await page.locator("#next-3").click();
+   if(locale==="zh")await page.waitForFunction(()=>!!window.PreparationCJK);
+   await context.setOffline(true);
+   const result=page.waitForEvent("download");
+   await page.locator("#print").click();const file=await result;
+   assert.equal((await PDFDocument.load(fs.readFileSync(await file.path()))).getPageCount(),4);
+   await context.setOffline(false);
+   await page.locator(".language-picker summary").click();await page.locator('[data-language="en"]').click();
+   assert(page.url().includes("/en/preparation/numerique/"));
+   assert.equal(await page.locator("#hospital-0").inputValue(),"Hôpital exemple");
+ }
+ assert(!requests.some(r=>JSON.stringify(r).includes("PRIVATE-TEST-839")||JSON.stringify(r).includes("张伟")));
+ assert.deepEqual(errors,[]);
+ console.log("Six languages: mobile, local draft, no personal requests, offline PDF: OK");
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

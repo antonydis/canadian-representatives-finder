@@ -1,10 +1,28 @@
 "use strict";
 (() => {
   const P = window.PlanPDF;
-  let lang=window.location.pathname?.startsWith("/en/")?"en":"fr";
   const i18n=window.PreparationI18n;
+  const pathLocale=window.location.pathname?.split("/")[1];
+  let lang=i18n?.languages?.[pathLocale]?pathLocale:"fr";
   const t=s=>i18n?.t(s,lang)??s;
-  const stageText=n=>lang==="en"?"Step "+(n+1)+" of 5: "+t(stepNames[n]):"Étape "+(n+1)+" sur 5 : "+stepNames[n];
+  const fontPromises=new Map();
+  const loadFont=(extended=false)=>{
+    const name=extended?"preparation-cjk-extended.js":"preparation-cjk.js";
+    if(window.PreparationCJK&&(!extended||window.PreparationCJK.extended))return Promise.resolve();
+    if(!fontPromises.has(name)){
+      const promise=new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="/static/js/"+name;script.onload=resolve;script.onerror=reject;document.head.append(script);});
+      fontPromises.set(name,promise);promise.catch(()=>fontPromises.delete(name));
+    }
+    return fontPromises.get(name);
+  };
+  if(lang==="zh")void loadFont().catch(()=>{});
+  function prepareFont(data,numbers){
+    const strings=JSON.stringify([data,numbers,...Object.values(i18n?.[lang]||{})]);
+    const chars=Array.from(strings.normalize("NFC")).filter(c=>P.needsUnicode?.(c));
+    if(!chars.length)return;
+    return loadFont().then(()=>chars.some(c=>!window.PreparationCJK.chars[c.codePointAt(0)])?loadFont(true):undefined).catch(()=>{throw Error("FONT_LOAD_FAILED");});
+  }
+  const stageText=n=>i18n?.stage?i18n.stage(n+1,lang,stepNames[n]):lang==="en"?"Step "+(n+1)+" of 5: "+t(stepNames[n]):"Étape "+(n+1)+" sur 5 : "+stepNames[n];
   const groups = [
     {title:"Mes services essentiels", hint:"Vérifiez les coordonnées, la présence d’une urgence à l’hôpital et le territoire desservi par la police.", rows:[
       ["hospital","Hôpital","Nom","Adresse","Téléphone"],
@@ -59,7 +77,7 @@
     const candidates=[...(optionsMap.get(id)||[]).map(o=>o.item),...local];
     const found=new Map();
     for(const item of candidates){
-      const name=fold(item.name),address=fold(item.address),full=name+" "+address;
+      const name=fold(item.name),address=fold(item.address),full=name+" "+address+" "+fold(displayName(item,"en"));
       if(!words.every(word=>full.includes(word)))continue;
       const key=name+"|"+address;if(found.has(key))continue;
       const sector=(item.postal_code||"").replace(/\s/g,"").slice(0,3);
@@ -77,7 +95,7 @@
     const postal=String(value||"").trim().toUpperCase().replace(/\s/g,"");
     return /^[GHJ][0-9][ABCEGHJKLMNPRSTVWXYZ][0-9][ABCEGHJKLMNPRSTVWXYZ][0-9]$/.test(postal)?postal:"";
   };
-  const postalLink=postal=>new URL((lang==="en"?"/en":window.location.pathname?.startsWith("/fr/")?"/fr":"")+"/preparation/numerique/#postal="+encodeURIComponent(postal),window.location.origin).href;
+  const postalLink=postal=>new URL((lang!=="fr"?"/"+lang:window.location.pathname?.startsWith("/fr/")?"/fr":"")+"/preparation/numerique/#postal="+encodeURIComponent(postal),window.location.origin).href;
   function updateShareLink(postal){
     // Only the normalized postcode is shareable; no form fields ever enter the URL.
     byId("share-postal").hidden=!postal;byId("share-info").hidden=!postal;
@@ -136,6 +154,19 @@
     dismissSuggestions();updateOnlineControls();
   });
   updateOnlineControls();
+  function displayName(item,locale=lang){
+    const original=String(item.name||"");
+    if(locale!=="en")return original;
+    // Translate only predictable generic descriptors, never invent an official English name.
+    const titleCase=name=>name.toLocaleLowerCase("fr-CA").replace(/(^|[ -])\p{L}/gu,v=>v.toLocaleUpperCase("fr-CA"));
+    let english=original;
+    const hospital=original.match(/^HÔPITAL (GÉNÉRAL )?(?:DE |DU |DES |D['’])?(.+)$/i);
+    if(hospital)english=titleCase(hospital[2])+(hospital[1]?" General Hospital":" Hospital");
+    else if(/^CLSC\b/i.test(original))return original+" (local community services centre)";
+    else english=original.replace(/^Service de police de (.+?)(?:,\s*(.+))?$/i,(_,city,unit)=>city+" Police"+(unit?", "+unit.replace(/^Poste de quartier/i,"Neighbourhood station").replace(/^Comptoir ouest/i,"West desk").replace(/^Comptoir est/i,"East desk"):""));
+    if(english===original)return original;
+    return english+" ("+original+")";
+  }
   function showSource(id,item){
     const box=sourceMap.get(id),anchor=el("a",item.source==="https://www.geoapify.com/"?"Geoapify":t("Source"));
     if(!box)return;
@@ -144,11 +175,11 @@
   }
   function applySuggestion(id,item,historical,explicit=false){
     const row=rowMap.get(id);if(!row)return false;
-    const entries=row.slice(2).map((label,j)=>[id+"-"+j,typeof item[fieldKeys[label]]==="string"?item[fieldKeys[label]].replace(/[—–]/g,"-"):""]);
+    const entries=row.slice(2).map((label,j)=>[id+"-"+j,typeof item[fieldKeys[label]]==="string"?(label==="Nom"?displayName(item):item[fieldKeys[label]]).replace(/[—–]/g,"-"):""]);
     if(!explicit&&entries.some(([k])=>inputMap.get(k)?.value.trim()))return false;
     // Selection is an intentional change. Manual edits to a service are preserved when a new postal lookup runs.
     entries.forEach(([key,value])=>{const input=inputMap.get(key);if(input)input.value=value.slice(0,input.maxLength);});
-    origins.set(id,{entries:entries.map(([k])=>[k,inputMap.get(k)?.value||""]),source:item.source,historical,edited:false});
+    origins.set(id,{entries:entries.map(([k])=>[k,inputMap.get(k)?.value||""]),source:item.source,historical,edited:false,item});
     showSource(id,item);
     updateCompletion();
     return true;
@@ -205,7 +236,7 @@
       shown=[...combined.values()].slice(0,10);active=-1;input.removeAttribute("aria-activedescendant");list.replaceChildren();
       shown.forEach((item,i)=>{
         const option=el("div","","place-result");option.id=input.id+"-option-"+i;option.setAttribute("role","option");option.setAttribute("aria-selected","false");
-        option.append(el("strong",item.name),el("span",item.address));
+        option.append(el("strong",displayName(item)),el("span",item.address));
         option.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")e.preventDefault();});
         option.addEventListener("click",()=>select(item));list.append(option);
       });
@@ -267,7 +298,7 @@
       }
       labels.forEach((label,j)=>{
         const wrap=el("div","","field"), l=el("label",t(label)), input=el("input");
-        input.id=id+"-"+j;l.htmlFor=input.id;input.maxLength=label==="Adresse"||id==="medical"?150:100;input.autocomplete="off";
+        input.id=id+"-"+j;l.htmlFor=input.id;input.maxLength=label==="Adresse"||label==="Nom"||id==="medical"?200:100;input.autocomplete="off";
         input.type=label==="Téléphone"?"tel":"text";inputMap.set(id+"-"+j,input);
         input.addEventListener("input",()=>{
           if(selectMap.has(id))selectMap.get(id).select.value="";
@@ -311,8 +342,8 @@
     entry.select.replaceChildren();
     const manual=el("option",t(kind==="power"?"Autre fournisseur (saisie manuelle)":"Autre lieu (saisie manuelle)"));manual.value="";entry.select.append(manual);
     choices.forEach(({item,historical},i)=>{
-      let suffix=typeof item.distance_km==="number"?" ("+item.distance_km.toLocaleString(lang+"-CA")+" km)":historical?"":t(" (autre suggestion)");
-      const option=el("option",item.name+suffix);option.value=String(i);entry.select.append(option);
+      let suffix=typeof item.distance_km==="number"?" ("+item.distance_km.toLocaleString(i18n?.tags?.[lang]||lang+"-CA")+" km)":historical?"":t(" (autre suggestion)");
+      const option=el("option",displayName(item)+suffix);option.value=String(i);entry.select.append(option);
     });
     entry.choice.hidden=!choices.length;
     if(choices.length&&applySuggestion(kind,choices[0].item,choices[0].historical))entry.select.value="0";
@@ -373,9 +404,9 @@
           const list=optionsMap.get(kind)||[];
           if(!list.some(x=>fold(x.item.name)===fold(item.name)&&fold(x.item.address)===fold(item.address))){
             list.push({item,historical:false});optionsMap.set(kind,list);
-            const option=el("option",item.name+t(" (autre suggestion)"));option.value=String(list.length-1);
+            const option=el("option",displayName(item)+t(" (autre suggestion)"));option.value=String(list.length-1);
             selectMap.get(kind).select.append(option);selectMap.get(kind).choice.hidden=false;count++;
-          }else if(fold(existing)===fold(item.name)&&fields.includes("Téléphone")){
+          }else if((fold(existing)===fold(item.name)||fold(existing)===fold(displayName(item)))&&fields.includes("Téléphone")){
             const index=fields.indexOf("Téléphone"),address=inputMap.get(kind+"-1")?.value.trim(),phone=inputMap.get(kind+"-"+index);
             if(phone&&!phone.value&&item.phone&&fold(address)===fold(item.address)){
               phone.value=item.phone;updateCompletion();showSource(kind,item);if(origin){origin.source=item.source;origin.entries=origin.entries.map(([k,v])=>[k,k===kind+"-"+index?item.phone:v]);}count++;
@@ -388,15 +419,18 @@
     finally{button.disabled=false;}
   });
   byId("postal").addEventListener("input",updateCompletion);
+  const sourceKeys=new WeakMap();
   function changeLanguage(next){
-    if(next===lang)return;
+    if(next===lang||!i18n.languages[next])return;
     dismissSuggestions();
     const old=lang;
-    const dictionary=i18n.en;
+    const dictionary=i18n[old]||{};
     const reverse=new Map(Object.entries(dictionary).map(([k,v])=>[v,k]));
-    const tr=value=>{
+    const tr=(value,node)=>{
       const trimmed=value.trim();
-      const key=old==="en"?(reverse.get(trimmed)||trimmed):trimmed;
+      const saved=node&&sourceKeys.get(node);
+      const key=saved&&i18n.t(saved,old)===trimmed?saved:(reverse.get(trimmed)||trimmed);
+      if(node)sourceKeys.set(node,key);
       const translated=i18n.t(key,next);
       return translated===trimmed?value:value.replace(trimmed,translated);
     };
@@ -404,20 +438,24 @@
     let node;
     while((node=walker.nextNode())){
       if(node.parentElement.closest("#manual-preview,#numbers,.place-result,script,style,.source,option,#location-summary"))continue;
-      node.nodeValue=tr(node.nodeValue);
+      node.nodeValue=tr(node.nodeValue,node);
     }
     for(const element of document.querySelectorAll("[aria-label]"))element.setAttribute("aria-label",tr(element.getAttribute("aria-label")));
-    lang=next;document.documentElement.lang=lang+"-CA";document.title=lang==="en"?"Digital disruptions | InfoCivic":"Crises numériques | InfoCivic";
+    lang=next;document.documentElement.lang=i18n.tags[lang];document.title=t("Crises numériques | InfoCivic");
+    if(lang==="zh")void loadFont().catch(()=>{});
     for(const [id,{select}] of selectMap){
       const opts=optionsMap.get(id)||[];
       if(select.options.length)select.options[0].textContent=t(id==="power"?"Autre fournisseur (saisie manuelle)":"Autre lieu (saisie manuelle)");
-      opts.forEach(({item,historical},i)=>{if(select.options[i+1])select.options[i+1].textContent=item.name+(typeof item.distance_km==="number"?" ("+item.distance_km.toLocaleString(lang+"-CA")+" km)":historical?"":t(" (autre suggestion)"));});
+      opts.forEach(({item,historical},i)=>{if(select.options[i+1])select.options[i+1].textContent=displayName(item)+(typeof item.distance_km==="number"?" ("+item.distance_km.toLocaleString(i18n?.tags?.[lang]||lang+"-CA")+" km)":historical?"":t(" (autre suggestion)"));});
     }
-    document.querySelector("#language-current").textContent=lang==="en"?"English":"Français";
+    document.querySelector("#language-current").textContent=i18n.languages[lang];
     for(const a of document.querySelectorAll("[data-language]")){if(a.dataset.language===lang)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");}
     document.querySelector(".language-picker").open=false;
     document.querySelector(".language-picker summary").focus();
-    for(const [id,origin] of origins)if(origin.source&&!origin.edited)showSource(id,origin);
+    for(const [id,origin] of origins)if(!origin.edited){
+      if(origin.item){const key=id+"-0",input=inputMap.get(key);if(input){input.value=displayName(origin.item).slice(0,input.maxLength);origin.entries=origin.entries.map(([k,v])=>[k,k===key?input.value:v]);}}
+      if(origin.source)showSource(id,origin);
+    }
     for(const a of document.querySelectorAll("a[data-local-source]"))a.href="/"+lang+"/preparation/sources/";
     for(const a of document.querySelectorAll("a[data-local-privacy]"))a.href="/privacy?lang="+lang;
     const postal=searchPostal;
@@ -465,7 +503,7 @@
             const line=el("div","","paper-field"+(wide?" paper-field-wide":""));
             const editable=manualEditing&&(index===1||index===3||(index===4&&id!=="power"));
             if(editable){
-              const key=id+"-"+j,input=el("input"),label=el("label",t(field.label)+(lang==="en"?":":" :"),"paper-field-label");
+              const key=id+"-"+j,input=el("input"),label=el("label",t(field.label)+(lang==="fr"?" :":":"),"paper-field-label");
               input.id="manual-"+key;label.htmlFor=input.id;
               input.setAttribute("aria-label",t(row.title)+": "+t(field.label));
               input.setAttribute("autocomplete","off");input.type=field.label==="Téléphone"?"tel":"text";
@@ -477,7 +515,7 @@
               });
               line.className+=" paper-edit-field";line.append(label,input);
             }else{
-              line.append(el("span",t(field.label)+(lang==="en"?":":" :"),"paper-field-label"),el("span",field.value,"paper-field-value"));
+              line.append(el("span",t(field.label)+(lang==="fr"?" :":":"),"paper-field-label"),el("span",field.value,"paper-field-value"));
             }
             if(wide&&!field.value)for(let i=0;i<3;i++)line.append(el("span","","paper-field-value"));
             block.append(line);
@@ -498,16 +536,19 @@
     manualValues.clear();renderManualPreview();byId("manual-edit").focus();
   });
   async function download(){
+    const downloadLang=lang;
     try{
       const data=documentData().map(g=>({...g,title:t(g.title),hint:t(g.hint),rows:g.rows.map(r=>({...r,title:t(r.title),fields:r.fields.map(f=>({...f,label:t(f.label)}))}))}));
-      const personal=P.build(data,usefulNumbers(),lang);
+      const nums=usefulNumbers();
+      const fontTask=prepareFont(data,nums);if(fontTask)await fontTask;
+      const personal=P.build(data,nums,downloadLang);
       if(document.documentElement&&!window.PlanAppendix)throw new Error("Official checklist unavailable");
-      const bytes=window.PlanAppendix?await window.PlanAppendix.merge(personal,lang):personal;
+      const bytes=window.PlanAppendix?await window.PlanAppendix.merge(personal,downloadLang):personal;
       const url=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));
-      const a=el("a");a.href=url;a.download=lang==="en"?"infocivic-emergency-plan.pdf":"infocivic-plan-urgence.pdf";document.body.append(a);a.click();a.remove();
+      const a=el("a");a.href=url;a.download=downloadLang==="fr"?"infocivic-plan-urgence.pdf":"infocivic-emergency-plan-"+downloadLang+".pdf";document.body.append(a);a.click();a.remove();
       setTimeout(()=>URL.revokeObjectURL(url),30000);
       document.getElementById("download-status").textContent=t("PDF généré. Enregistrez-le sur votre appareil et vérifiez son ouverture hors ligne.");
-    }catch{document.getElementById("download-status").textContent=t("Impossible de créer le PDF. Réessayez.");}
+    }catch(error){document.getElementById("download-status").textContent=t(error?.message==="FONT_LOAD_FAILED"?"Certains caractères nécessitent une police supplémentaire. Connectez-vous à Internet et réessayez, ou inscrivez-les sur votre plan imprimé.":error?.message?.startsWith("Unsupported PDF character")?"Certains caractères ne peuvent pas être imprimés. Vous pouvez les inscrire sur votre plan imprimé.":"Impossible de créer le PDF. Réessayez.");}
   }
   document.getElementById("print").addEventListener("click",download);
 })();

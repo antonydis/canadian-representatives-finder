@@ -5,25 +5,29 @@ import vm from "node:vm";
 const require=createRequire(import.meta.url);
 export function buildPreparationLanguages(root,out){
  const context={};vm.runInNewContext(readFileSync(join(root,"web/static/js/preparation-i18n.js"),"utf8"),context);
- const en=context.PreparationI18n.en;
+ const i18n=context.PreparationI18n;
+ const languages=Object.keys(i18n.languages);
  const html=readFileSync(join(root,"web/templates/preparation.html"),"utf8");
  const localize=(html,lang)=>{
-  if(lang==="en"){
-   html=html.replace(/>([^<>]+)</g,(all,value)=>{const key=value.trim();return en[key]?">"+value.replace(key,en[key])+"<":all;});
-   html=html.replace(/(aria-label|content)="([^"]+)"/g,(all,attr,value)=>en[value]?attr+'="'+en[value]+'"':all);
-   html=html.replace('lang="fr-CA"','lang="en-CA"').replace('id="language-current">Français','id="language-current">English');
-   html=html.replace('data-language="fr" aria-current="page"','data-language="fr"').replace('data-language="en"','data-language="en" aria-current="page"');
+  const dict=i18n[lang];
+  html=html.replace(/>([^<>]+)</g,(all,value)=>{const key=value.trim();return dict[key]?">"+value.replace(key,dict[key])+"<":all;});
+   html=html.replace(/(aria-label|content)="([^"]+)"/g,(all,attr,value)=>dict[value]?attr+'="'+dict[value]+'"':all);
+  if(lang!=="fr"){
+   html=html.replace('lang="fr-CA"','lang="'+i18n.tags[lang]+'"').replace('id="language-current">Français','id="language-current">'+i18n.languages[lang]);
+   html=html.replace('data-language="fr" aria-current="page"','data-language="fr"').replace('data-language="'+lang+'"','data-language="'+lang+'" aria-current="page"');
   }
+  if(lang==="zh")html=html.replace('<script defer src="/static/js/preparation.js"></script>','<script defer src="/static/js/preparation-cjk.js"></script>\n<script defer src="/static/js/preparation.js"></script>');
   return html.replaceAll('href="/preparation/sources/"','href="/'+lang+'/preparation/sources/"').replaceAll('href="/privacy?lang=fr"','href="/privacy?lang='+lang+'"');
  };
- for(const lang of ["fr","en"]){
+ writeFileSync(join(out,"preparation","numerique","index.html"),localize(html,"fr"));
+ for(const lang of languages){
   const dir=join(out,lang,"preparation","numerique");mkdirSync(dir,{recursive:true});
   writeFileSync(join(dir,"index.html"),localize(html,lang));
   const sources=join(out,lang,"preparation","sources");mkdirSync(sources,{recursive:true});
-  writeFileSync(join(sources,"index.html"),readFileSync(join(root,"web/templates/preparation-sources"+(lang==="en"?"-en":"")+".html"),"utf8"));
+  writeFileSync(join(sources,"index.html"),readFileSync(join(root,"web/templates/preparation-sources"+(lang==="fr"?"":"-"+lang)+".html"),"utf8"));
  }
  // Bundle the source annex bytes with the static page. No public or private data leaves the device when downloading.
- const annex={};for(const lang of ["fr","en"])annex[lang]=readFileSync(join(root,"web/static/checklists",lang+".pdf")).toString("base64");
+ const annex={};for(const lang of languages)annex[lang]=readFileSync(join(root,"web/static/checklists",lang+".pdf")).toString("base64");
  writeFileSync(join(out,"static/js/preparation-annex-data.js"),"window.PreparationAnnexes="+JSON.stringify(annex)+";");
  const packageDir=dirname(require.resolve("pdf-lib/package.json"));
  const umd=join(packageDir,"dist/pdf-lib.min.js");

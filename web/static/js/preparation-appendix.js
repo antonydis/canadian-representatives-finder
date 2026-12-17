@@ -11,7 +11,7 @@
     // content streams and document resources, and insert only the InfoCivic pages.
     const pages=await annex.copyPages(plan,plan.getPageIndices());
     pages.forEach((page,index)=>annex.insertPage(index,page));
-    annex.setTitle(lang==="en"?"InfoCivic - My digital emergency plan":"InfoCivic - Mon plan d’urgence numérique");
+    annex.setTitle("InfoCivic - "+(root.PreparationI18n?.t("Mon plan d’urgence numérique",lang)??"Mon plan d’urgence numérique"));
     annex.setAuthor("InfoCivic");
     return annex.save({useObjectStreams:false});
   }};
