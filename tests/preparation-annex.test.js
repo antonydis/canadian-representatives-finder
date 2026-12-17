@@ -62,3 +62,36 @@ test("English directory names are descriptive and preserve the exact official na
  }
  assert.equal(display({name:"CLSC DE L’OUEST-DE-L’ÎLE"},"en"),"CLSC DE L’OUEST-DE-L’ÎLE (local community services centre)");
 });
+
+
+test("Social previews are localized, canonical and present before JavaScript",()=>{
+ const i=context.PreparationI18n;
+ const distinctTitles=new Set(),distinctDescriptions=new Set();
+ for(const lang of Object.keys(i.languages)){
+  const html=readFileSync("dist/"+lang+"/preparation/numerique/index.html","utf8");
+  const {title,description,url,ogLocale,alternates}=i.metadata(lang);
+  const tags=[
+   '<title>'+title+'</title>',
+   '<meta name="description" content="'+description+'">',
+   '<link rel="canonical" href="'+url+'">',
+   '<meta property="og:title" content="'+title+'">',
+   '<meta property="og:description" content="'+description+'">',
+   '<meta property="og:url" content="'+url+'">',
+   '<meta property="og:locale" content="'+ogLocale+'">',
+   ...alternates.map(l=>'<meta property="og:locale:alternate" content="'+l+'">'),
+   '<meta name="twitter:card" content="summary">',
+   '<meta name="twitter:title" content="'+title+'">',
+   '<meta name="twitter:description" content="'+description+'">'
+  ];
+  for(const tag of tags)assert(html.includes(tag),lang+": "+tag);
+  assert.equal((html.match(/<meta name="description"/g)||[]).length,1);
+  assert.equal((html.match(/<meta property="og:title"/g)||[]).length,1);
+  assert.equal((html.match(/<link rel="canonical"/g)||[]).length,1);
+  assert.equal(url,"https://infocivic.ca/"+lang+"/preparation/numerique/");
+  assert(!url.includes("#")&&!url.includes("?"));
+  distinctTitles.add(title);distinctDescriptions.add(description);
+ }
+ assert.equal(distinctTitles.size,6);assert.equal(distinctDescriptions.size,6);
+ const legacy=readFileSync("dist/preparation/numerique/index.html","utf8");
+ assert(legacy.includes('<link rel="canonical" href="'+i.metadata("fr").url+'">'));
+});

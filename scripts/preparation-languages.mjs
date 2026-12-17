@@ -8,6 +8,22 @@ export function buildPreparationLanguages(root,out){
  const i18n=context.PreparationI18n;
  const languages=Object.keys(i18n.languages);
  const html=readFileSync(join(root,"web/templates/preparation.html"),"utf8");
+ // Render social metadata in the HTTP response: link crawlers need no JavaScript.
+ const escape=value=>String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+ const shareHead=lang=>{
+  const {title,description,url,ogLocale,alternates}=i18n.metadata(lang);
+  const meta=(attr,name,value)=>'<meta '+attr+'="'+name+'" content="'+escape(value)+'">';
+  return [
+   '<title>'+escape(title)+'</title>',meta("name","description",description),
+   '<link rel="canonical" href="'+escape(url)+'">',
+   meta("property","og:type","website"),meta("property","og:site_name","InfoCivic"),
+   meta("property","og:title",title),meta("property","og:description",description),
+   meta("property","og:url",url),meta("property","og:locale",ogLocale),
+   ...alternates.map(value=>meta("property","og:locale:alternate",value)),
+   meta("name","twitter:card","summary"),meta("name","twitter:title",title),
+   meta("name","twitter:description",description)
+  ].join("\n");
+ };
  const localize=(html,lang)=>{
   const dict=i18n[lang];
   html=html.replace(/>([^<>]+)</g,(all,value)=>{const key=value.trim();return dict[key]?">"+value.replace(key,dict[key])+"<":all;});
@@ -17,7 +33,7 @@ export function buildPreparationLanguages(root,out){
    html=html.replace('data-language="fr" aria-current="page"','data-language="fr"').replace('data-language="'+lang+'"','data-language="'+lang+'" aria-current="page"');
   }
   if(lang==="zh")html=html.replace('<script defer src="/static/js/preparation.js"></script>','<script defer src="/static/js/preparation-cjk.js"></script>\n<script defer src="/static/js/preparation.js"></script>');
-  return html.replaceAll('href="/preparation/sources/"','href="/'+lang+'/preparation/sources/"').replaceAll('href="/privacy?lang=fr"','href="/privacy?lang='+lang+'"');
+  return html.replace("<!-- preparation-share-metadata -->",shareHead(lang)).replaceAll('href="/preparation/sources/"','href="/'+lang+'/preparation/sources/"').replaceAll('href="/privacy?lang=fr"','href="/privacy?lang='+lang+'"');
  };
  writeFileSync(join(out,"preparation","numerique","index.html"),localize(html,"fr"));
  for(const lang of languages){

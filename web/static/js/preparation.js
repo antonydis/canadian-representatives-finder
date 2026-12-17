@@ -441,7 +441,14 @@
       node.nodeValue=tr(node.nodeValue,node);
     }
     for(const element of document.querySelectorAll("[aria-label]"))element.setAttribute("aria-label",tr(element.getAttribute("aria-label")));
-    lang=next;document.documentElement.lang=i18n.tags[lang];document.title=t("Crises numériques | InfoCivic");
+    lang=next;document.documentElement.lang=i18n.tags[lang];
+    const meta=i18n.metadata(lang);
+    document.title=meta.title;
+    const setHead=(selector,attribute,value)=>document.querySelector(selector)?.setAttribute(attribute,value);
+    setHead('link[rel="canonical"]',"href",meta.url);
+    for(const [name,value] of Object.entries({"description":meta.description,"twitter:title":meta.title,"twitter:description":meta.description}))setHead('meta[name="'+name+'"]',"content",value);
+    for(const [name,value] of Object.entries({"og:title":meta.title,"og:description":meta.description,"og:url":meta.url,"og:locale":meta.ogLocale}))setHead('meta[property="'+name+'"]',"content",value);
+    document.querySelectorAll('meta[property="og:locale:alternate"]').forEach((element,index)=>element.content=meta.alternates[index]);
     if(lang==="zh")void loadFont().catch(()=>{});
     for(const [id,{select}] of selectMap){
       const opts=optionsMap.get(id)||[];

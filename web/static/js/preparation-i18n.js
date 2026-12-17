@@ -874,5 +874,21 @@ const dictionaries={fr:{"Nous avons présélectionné les services disponibles. 
 const languages={fr:'Français',en:'English',es:'Español',pt:'Português',tl:'Tagalog',zh:'简体中文'};
 const tags={fr:'fr-CA',en:'en-CA',es:'es',pt:'pt-BR',tl:'tl',zh:'zh-Hans'};
 const t=(s,l)=>dictionaries[l]?.[s]??s;
-root.PreparationI18n={...dictionaries,languages,tags,t,stage:(n,l,step)=>({fr:'Étape '+n+' sur 5 : ',en:'Step '+n+' of 5: ',es:'Paso '+n+' de 5: ',pt:'Etapa '+n+' de 5: ',tl:'Hakbang '+n+' sa 5: ',zh:'第 '+n+' 步，共 5 步：'}[l]||'')+t(step,l)};
+// Share copy is deliberately short and independent of any personal plan data.
+const shareCopy={
+ fr:["fr_CA","Créez votre plan en cas de cyberattaque ou de panne des services essentiels au Québec. PDF gratuit à imprimer, sans inscription."],
+ en:["en_CA","Prepare for a cyberattack or essential service outage in Quebec. Create a free, printable emergency plan. No account needed."],
+ es:["es_ES","Prepárate para ciberataques o cortes de servicios esenciales en Quebec. Crea tu plan gratuito en PDF para imprimir, sin registrarte."],
+ pt:["pt_BR","Prepare-se para ciberataques ou interrupções de serviços essenciais no Quebec. Crie seu plano gratuito em PDF para imprimir, sem cadastro."],
+ tl:["tl_PH","Maghanda sa cyberattack o pagkaantala ng mahahalagang serbisyo sa Quebec. Gumawa ng libreng PDF na puwedeng i-print. Hindi kailangan ng account."],
+ zh:["zh_CN","为魁北克可能发生的网络攻击或基本服务中断做好准备。免费生成可打印的应急计划 PDF，无需注册。"]
+};
+const metadata=(locale)=>{
+ const lang=shareCopy[locale]?locale:"fr";
+ const [ogLocale,description]=shareCopy[lang];
+ return {title:t("Mon plan d’urgence numérique",lang)+" | InfoCivic",description,
+  url:"https://infocivic.ca/"+lang+"/preparation/numerique/",ogLocale,
+  alternates:Object.keys(shareCopy).filter(l=>l!==lang).map(l=>shareCopy[l][0])};
+};
+root.PreparationI18n={...dictionaries,languages,tags,t,metadata,stage:(n,l,step)=>({fr:'Étape '+n+' sur 5 : ',en:'Step '+n+' of 5: ',es:'Paso '+n+' de 5: ',pt:'Etapa '+n+' de 5: ',tl:'Hakbang '+n+' sa 5: ',zh:'第 '+n+' 步，共 5 步：'}[l]||'')+t(step,l)};
 })(typeof window==="undefined"?globalThis:window);

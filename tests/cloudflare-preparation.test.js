@@ -52,7 +52,7 @@ test("Worker routes and static build are wired without altering other routes",as
  assert.equal((await res.json()).search_status,"local_only");
  const redirect=await worker.fetch(new Request("https://infocivic.ca/preparation"),{});
  assert.equal(redirect.headers.get("location"),"https://infocivic.ca/preparation/numerique/");
- assert.match(readFileSync("dist/preparation/numerique/index.html","utf8"),/Crises numériques/);
+ assert.match(readFileSync("dist/preparation/numerique/index.html","utf8"),/Mon plan d’urgence numérique/);
  const health=await worker.fetch(new Request("https://infocivic.ca/api/health"),{});
  assert.equal((await health.json()).platform,"cloudflare");
 });
